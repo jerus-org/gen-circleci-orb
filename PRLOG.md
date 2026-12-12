@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - deps: update rust crate rstest to 0.29.1(pr [#567])
 - deps: update rust crate tokio to 1.54.2(pr [#568])
 - deps: update rust crate toml to 1.2.3(pr [#569])
+- deps: update rust crate toml_edit to 0.25.21(pr [#570])
 
 ## [0.2.7] - 2026-11-04
 
@@ -1541,6 +1542,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#567]: https://github.com/jerus-org/gen-circleci-orb/pull/567
 [#568]: https://github.com/jerus-org/gen-circleci-orb/pull/568
 [#569]: https://github.com/jerus-org/gen-circleci-orb/pull/569
+[#570]: https://github.com/jerus-org/gen-circleci-orb/pull/570
 [Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...HEAD
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.5...v0.2.6
