@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - deps: update rust crate rstest to 0.29.0(pr [#553])
 - deps: lock file maintenance(pr [#557])
 - deps: lock file maintenance(pr [#561])
+- deps: update dependency toolkit to v8.1.1(pr [#558])
 
 ## [0.2.7] - 2026-11-04
 
@@ -1517,6 +1518,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#553]: https://github.com/jerus-org/gen-circleci-orb/pull/553
 [#557]: https://github.com/jerus-org/gen-circleci-orb/pull/557
 [#561]: https://github.com/jerus-org/gen-circleci-orb/pull/561
+[#558]: https://github.com/jerus-org/gen-circleci-orb/pull/558
 [Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...HEAD
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.5...v0.2.6
