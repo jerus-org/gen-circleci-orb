@@ -35,7 +35,7 @@ regex = "1.13.2"
 toml = "1.2.3"
 # Format-preserving TOML editing: `config`/`init` rewrite a file the user
 # annotates, so writes must keep comments (#248).
-toml_edit = "0.25.20"
+toml_edit = "0.25.21"
 dialoguer = "0.12.1"
 console = "0.16.8"
 
