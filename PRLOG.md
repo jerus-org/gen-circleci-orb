@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - deps: update dependency toolkit to v8.1.1(pr [#558])
 - deps: update rust crate pcu to 0.7.0(pr [#572])
 - deps: update rust:1-slim-trixie docker digest to 391b75c(pr [#562])
+- deps: update rust crate clap to 4.6.10(pr [#563])
 
 ## [0.2.7] - 2026-11-04
 
@@ -1527,6 +1528,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#560]: https://github.com/jerus-org/gen-circleci-orb/pull/560
 [#572]: https://github.com/jerus-org/gen-circleci-orb/pull/572
 [#562]: https://github.com/jerus-org/gen-circleci-orb/pull/562
+[#563]: https://github.com/jerus-org/gen-circleci-orb/pull/563
 [Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...HEAD
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.5...v0.2.6
