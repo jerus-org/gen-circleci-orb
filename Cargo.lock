@@ -2085,9 +2085,9 @@ checksum = "df94ce210e5bc13cb6651479fa48d14f601d9858cfe0467f43ae157023b938d3"
 
 [[package]]
 name = "pcu"
-version = "0.6.42"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "983f99b13bd86a1c5a6fac67309ff295d673f0e992892b0098c7ae6a2e8d580b"
+checksum = "2c14a3433c8c5832406046e3057f07f629c7a016871d98b473e845cd0e6edb37"
 dependencies = [
  "base62",
  "base64 0.23.1",
