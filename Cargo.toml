@@ -37,7 +37,7 @@ toml = "1.2.2"
 # annotates, so writes must keep comments (#248).
 toml_edit = "0.25.20"
 dialoguer = "0.12.0"
-console = "0.16.6"
+console = "0.16.8"
 
 # Signed commit + GitHub App push for `generate --record`
 pcu = { version = "0.7.0", default-features = false }
