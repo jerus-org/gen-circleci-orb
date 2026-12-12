@@ -43,7 +43,7 @@ console = "0.16.8"
 pcu = { version = "0.7.0", default-features = false }
 config = { version = "0.15.27", default-features = false }
 git2 = "0.21.0"
-tokio = { version = "1.54.0", features = ["full"] }
+tokio = { version = "1.54.2", features = ["full"] }
 
 # Diffing
 similar = { version = "3.2.1", default-features = false, features = ["text"] }
