@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs-add CLAUDE.md with commit and PR rules(pr [#555])
 - chore-allow-list Renovate in pcu.toml(pr [#556])
 - docs-replace CLAUDE.md with thin template(pr [#559])
+- chore-update the pcu.toml comment(pr [#560])
 
 ### Fixed
 
@@ -1521,6 +1522,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#561]: https://github.com/jerus-org/gen-circleci-orb/pull/561
 [#558]: https://github.com/jerus-org/gen-circleci-orb/pull/558
 [#559]: https://github.com/jerus-org/gen-circleci-orb/pull/559
+[#560]: https://github.com/jerus-org/gen-circleci-orb/pull/560
 [Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...HEAD
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.5...v0.2.6
