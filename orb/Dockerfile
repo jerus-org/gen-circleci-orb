@@ -1,4 +1,4 @@
-FROM rust:1-slim-trixie@sha256:3b199fd6db7d709274df56565b8f4003f9e30d7bfcff9d53148c86053b7855e2 AS builder
+FROM rust:1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS builder
 ARG CRATE_VERSION
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -52,7 +52,7 @@ RUN apt-get update \
     && install -m 755 circleci /usr/local/bin/circleci \
     && rm -rf "${TARBALL}" checksums.txt circleci
 
-FROM rust:1-slim-trixie@sha256:3b199fd6db7d709274df56565b8f4003f9e30d7bfcff9d53148c86053b7855e2
+FROM rust:1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
     ca-certificates \
