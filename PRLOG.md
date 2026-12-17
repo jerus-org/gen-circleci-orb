@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - deps: update rust crate toml to 1.2.3(pr [#569])
 - deps: update rust crate toml_edit to 0.25.21(pr [#570])
 - deps: update dependency circleci-public/circleci-cli to v1.23.0(pr [#571])
+- deps: lock file maintenance(pr [#581])
 
 ## [0.2.7] - 2026-11-04
 
@@ -1550,6 +1551,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#570]: https://github.com/jerus-org/gen-circleci-orb/pull/570
 [#571]: https://github.com/jerus-org/gen-circleci-orb/pull/571
 [#577]: https://github.com/jerus-org/gen-circleci-orb/pull/577
+[#581]: https://github.com/jerus-org/gen-circleci-orb/pull/581
 [Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...HEAD
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.5...v0.2.6
