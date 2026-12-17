@@ -5,9 +5,41 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.8] - 2026-12-17
+
+Summary: Added[1], Fixed[21]
+
+### Added
+
+ - feat: add [orb] package for multi-binary crates
+
+### Fixed
+
+ - fix(deps): update rust crate similar to 3.3.0
+ - fix(deps): update rust crate toml_edit to 0.25.22
+ - fix(deps): update rust crate toml_edit to 0.25.21
+ - fix(deps): update rust crate toml to 1.2.3
+ - fix(deps): update rust crate tokio to 1.54.2
+ - fix(deps): update rust crate rstest to 0.29.1
+ - fix(deps): update rust crate indexmap to 2.15.0
+ - fix(deps): update rust crate dialoguer to 0.12.1
+ - fix(deps): update rust crate console to 0.16.8
+ - fix(deps): update rust crate clap to 4.6.10
+ - fix(deps): update rust crate pcu to 0.7.0
+ - fix(deps): update dependency toolkit to v8.1.1
+ - fix(deps): update rust crate rstest to 0.29.0
+ - fix(deps): update rust crate uuid to 1.29.3
+ - fix(deps): update rust crate toml_edit to 0.25.20
+ - fix(deps): update rust crate toml to 1.2.2
+ - fix(deps): update rust crate regex to 1.13.2
+ - fix(deps): update rust crate pcu to 0.6.42
+ - fix(deps): update rust crate clap to 4.6.9
+ - fix(deps): update rust crate anyhow to 1.0.105
+ - fix(deps): update dependency toolkit to v8.1.0
+
 ## [0.2.7] - 2026-11-04
 
-Summary: Added[2], Fixed[5]
+Summary: Added[2], Chore[1], Fixed[5]
 
 ### Added
 
@@ -1139,7 +1171,8 @@ Summary: Added[2], Chore[1], Fixed[2], Testing[1]
 
 Summary: Chore[2]
 
-[Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...HEAD
+[0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.3...v0.2.4
