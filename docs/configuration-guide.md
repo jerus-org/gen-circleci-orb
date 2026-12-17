@@ -32,6 +32,29 @@ builder_image = "rust:1-slim-trixie"   # image for the Dockerfile's binstall bui
 consumers run. Do not confuse them with `[ci].build_executor`, which is the CircleCI executor
 the *CI build job* compiles in (below).
 
+### `package` — the crate that provides the binary
+
+`binary` is what the orb runs; `package` is the crate that provides it. Set `package` only when
+the two differ. Left unset, the crate is assumed to be named after `binary`.
+
+```toml
+[orb]
+package = "jci-audit"      # the crate to install
+binary = "jci-audit-ci"    # the binary the orb wraps
+```
+
+With `package` set, the generated Dockerfile runs `cargo install jci-audit --bin jci-audit-ci
+--locked …`, so only the selected binary is built, waits for crates.io to serve `jci-audit` (the
+propagation gate is keyed on the package), and copies `jci-audit-ci` into the runtime image. With
+it unset, or equal to `binary`, the Dockerfile is unchanged.
+
+This is the reverse of cargo's own convention, where the package is always named and `--bin`
+selects a binary only when needed. It keeps existing configs valid; see
+[#575](https://github.com/jerus-org/gen-circleci-orb/issues/575) for the possible alignment, which
+would be a breaking change.
+
+`package` is only supported with the `binstall` install method, and must be a valid crate name.
+
 ### `apt_packages` — extra OS packages in the executor
 
 Extra apt packages installed into the generated Dockerfile's **runtime** stage, alongside the

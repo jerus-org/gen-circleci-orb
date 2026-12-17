@@ -1451,6 +1451,29 @@ steps:
         assert_eq!(orb.crate_wait_max_seconds, DEFAULT_CRATE_WAIT_MAX_SECONDS);
     }
 
+    #[test]
+    fn package_round_trips_and_is_omitted_when_unset() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("gen-circleci-orb.toml");
+        let mut config = OrbConfig {
+            orb: Some(OrbSection {
+                binary: Some("b".to_string()),
+                ..OrbSection::default()
+            }),
+            ..OrbConfig::default()
+        };
+        save_config(&path, &config).unwrap();
+        assert!(!std::fs::read_to_string(&path).unwrap().contains("package"));
+
+        config.orb.as_mut().unwrap().package = Some("p".to_string());
+        save_config(&path, &config).unwrap();
+        assert!(std::fs::read_to_string(&path)
+            .unwrap()
+            .contains("package = \"p\""));
+        let loaded = load_config(&path).unwrap().orb.unwrap();
+        assert_eq!(loaded.package.as_deref(), Some("p"));
+    }
+
     /// Saving writes the values out, so the config documents the knobs and the
     /// value in force — the scaffolding a consumer edits rather than discovers.
     #[test]

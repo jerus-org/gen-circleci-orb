@@ -15,6 +15,10 @@ pub struct GenerateOpts {
     /// kept in gen-circleci-orb.toml and tracked by Renovate, rather than being
     /// stripped on every regeneration.
     pub builder_image: String,
+    /// Crate to `cargo install` when it differs from the binary it provides
+    /// (Binstall method). `None` installs the crate named `binary_name`.
+    /// Pre-validated by `commands::generate::validate_package`.
+    pub package: Option<String>,
     pub home_url: Option<String>,
     pub source_url: Option<String>,
     /// Binary name included in generated run-step commands.
@@ -1284,7 +1288,11 @@ fn render_binstall_dockerfile(binary: &str, opts: &GenerateOpts) -> String {
     out.push_str("RUN apt-get update \\\n");
     out.push_str(&render_apt_install(BUILDER_PACKAGES));
     out.push_str("    && rm -rf /var/lib/apt/lists/* \\\n");
-    out.push_str(&render_propagation_gate(binary, &opts.crate_wait));
+    out.push_str(&render_propagation_gate(
+        binary,
+        opts.package.as_deref(),
+        &opts.crate_wait,
+    ));
     out.push_str(&render_cargo_tools_install(&tools));
 
     if let Some(ver) = cli {
@@ -1330,22 +1338,31 @@ fn render_binstall_dockerfile(binary: &str, opts: &GenerateOpts) -> String {
 /// its bundled `Cargo.lock`, rather than resolving afresh — so the container
 /// cannot diverge from what CI tested.
 ///
+/// `package` is the crate to install when it is not named after `binary`.
+///
 /// Split over `\` continuations so every line stays inside the Dockerfile line
 /// limit (docker:S7020), even for a binary name far longer than this crate's.
-fn render_propagation_gate(binary: &str, crate_wait: &CrateWait) -> String {
+fn render_propagation_gate(binary: &str, package: Option<&str>, crate_wait: &CrateWait) -> String {
+    // With a package the crate and the binary differ: install the crate and
+    // build only the binary asked for. Without one the crate is the binary.
+    let krate = package.unwrap_or(binary);
+    let install = match package {
+        Some(_) => format!("{krate} --bin {binary}"),
+        None => krate.to_string(),
+    };
     let CrateWait {
         attempts,
         seconds,
         max_seconds,
     } = crate_wait;
     let window = describe_window(crate_wait.window_seconds());
-    let index_url = format!("https://index.crates.io/{}", sparse_index_path(binary));
+    let index_url = format!("https://index.crates.io/{}", sparse_index_path(krate));
     let mut out = String::new();
     out.push_str(&format!(
         "    && {{ err=/tmp/cargo-install.err; n=0; s={seconds}; \\\n"
     ));
     out.push_str(&format!(
-        "       until cargo install {binary} --locked \\\n"
+        "       until cargo install {install} --locked \\\n"
     ));
     out.push_str("             --version \"${CRATE_VERSION}\" 2>\"$err\"; do \\\n");
     out.push_str("         cat \"$err\" >&2; \\\n");
@@ -3363,6 +3380,7 @@ mod tests {
             install_method: InstallMethod::Binstall,
             base_image: "debian:13-slim".to_string(),
             builder_image: "rust:1-slim-trixie".to_string(),
+            package: None,
             home_url: None,
             source_url: None,
             binary_name: "mytool".to_string(),
@@ -3450,6 +3468,48 @@ mod tests {
     }
 
     // ── Dockerfile ──────────────────────────────────────────────────────────
+
+    #[test]
+    fn dockerfile_without_package_installs_the_binary_crate() {
+        let cli = make_cli("mytool", vec![]);
+        let files = generate(&cli, &default_opts(), None);
+        let content = &files[&PathBuf::from("Dockerfile")];
+        assert!(
+            content.contains("cargo install mytool --locked \\\n"),
+            "unset package must install the binary's crate with no --bin:\n{content}"
+        );
+        assert!(!content.contains("--bin"), "{content}");
+        assert!(
+            content.contains("polled: https://index.crates.io/my/to/mytool"),
+            "{content}"
+        );
+    }
+
+    #[test]
+    fn dockerfile_with_package_installs_it_selecting_the_binary() {
+        let cli = make_cli("b", vec![]);
+        let opts = GenerateOpts {
+            package: Some("p".to_string()),
+            binary_name: "b".to_string(),
+            ..default_opts()
+        };
+        let files = generate(&cli, &opts, None);
+        let content = &files[&PathBuf::from("Dockerfile")];
+        assert!(
+            content.contains("cargo install p --bin b --locked \\\n"),
+            "must install package p selecting binary b:\n{content}"
+        );
+        assert!(!content.contains("cargo install b"), "{content}");
+        assert!(
+            content.contains("polled: https://index.crates.io/1/p\n")
+                || content.contains("polled: https://index.crates.io/1/p\""),
+            "the wait must poll the package, not the binary:\n{content}"
+        );
+        assert!(
+            content.contains("COPY --from=builder /usr/local/cargo/bin/b /usr/local/bin/b"),
+            "the runtime copies the selected binary:\n{content}"
+        );
+    }
 
     #[test]
     fn dockerfile_binstall_uses_multistage_build() {
@@ -6093,6 +6153,7 @@ mod tests {
     fn dockerfile_gate_backs_off_and_gives_up_when_run_under_sh() {
         let gate = render_propagation_gate(
             "mytool",
+            None,
             &CrateWait {
                 attempts: 7,
                 seconds: 15,

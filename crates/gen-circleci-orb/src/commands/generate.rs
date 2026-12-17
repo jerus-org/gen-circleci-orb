@@ -492,6 +492,46 @@ pub(crate) fn resolve_builder_image(
         .unwrap_or_else(|| DEFAULT_BUILDER_IMAGE.to_string())
 }
 
+/// The crate to `cargo install` when `[orb].package` names one other than the
+/// binary's own. `None` means the crate is named after the binary, which is
+/// also what a `package` equal to the binary collapses to, so a redundant
+/// setting leaves the Dockerfile unchanged.
+///
+/// The name lands in a shell `RUN` line and an index URL, so it is held to
+/// crates.io's character set. Only the `binstall` method has a builder stage
+/// that installs a crate, so any other method rejects a distinct package
+/// rather than ignoring it.
+pub(crate) fn validate_package(
+    config: &crate::orb_config::OrbConfig,
+    binary: &str,
+    method: &InstallMethod,
+) -> Result<Option<String>> {
+    let Some(package) = orb_config::non_empty(config.orb.as_ref().and_then(|o| o.package.clone()))
+    else {
+        return Ok(None);
+    };
+    let valid = package
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        && package.starts_with(|c: char| c.is_ascii_alphanumeric());
+    if !valid {
+        anyhow::bail!(
+            "invalid [orb] package {package:?}: a crate name starts with a letter or digit and \
+             contains only letters, digits, `-` and `_`"
+        );
+    }
+    if package == binary {
+        return Ok(None);
+    }
+    if !matches!(method, InstallMethod::Binstall) {
+        anyhow::bail!(
+            "[orb] package is only supported with the `binstall` install method (got {method:?})"
+        );
+    }
+    tracing::info!("Installing binary `{binary}` from package `{package}`");
+    Ok(Some(package))
+}
+
 /// True when the wrapped binary exposes any subcommand that shells out to the
 /// `circleci` CLI (searched recursively through the whole command tree, so it
 /// works for nested subcommands too). Intrinsic — driven by the binary's own
@@ -1547,6 +1587,7 @@ impl Generate {
         let cargo_tools = resolve_cargo_tools(&self.cargo_tools, &orb_config);
         ensure_cargo_tools_supported(&install_method, &cargo_tools)?;
         let cargo_tools = validate_cargo_tool_entries(&cargo_tools, &cli_def.binary_name)?;
+        let package = validate_package(&orb_config, &cli_def.binary_name, &install_method)?;
         let rustup_components = resolve_rustup_components(&orb_config);
         ensure_rustup_components_supported(&install_method, &rustup_components)?;
         ensure_rustup_base_image(
@@ -1607,6 +1648,7 @@ impl Generate {
             install_method,
             base_image: resolve_base_image(self.base_image.as_deref(), &orb_config),
             builder_image: resolve_builder_image(self.builder_image.as_deref(), &orb_config),
+            package,
             home_url,
             source_url,
             binary_name: cli_def.binary_name.clone(),
@@ -3000,6 +3042,65 @@ mod tests {
     fn resolve_cargo_tools_defaults_to_empty() {
         use crate::orb_config::OrbConfig;
         assert!(resolve_cargo_tools(&[], &OrbConfig::default()).is_empty());
+    }
+
+    // ── validate_package ───────────────────────────────────────────────────
+
+    fn config_with_package(package: Option<&str>) -> crate::orb_config::OrbConfig {
+        use crate::orb_config::OrbSection;
+        crate::orb_config::OrbConfig {
+            orb: Some(OrbSection {
+                package: package.map(str::to_string),
+                ..OrbSection::default()
+            }),
+            ..crate::orb_config::OrbConfig::default()
+        }
+    }
+
+    #[test]
+    fn validate_package_unset_or_empty_is_none() {
+        for p in [None, Some("")] {
+            let got = validate_package(&config_with_package(p), "b", &InstallMethod::Binstall);
+            assert_eq!(got.unwrap(), None, "package {p:?}");
+        }
+    }
+
+    #[test]
+    fn validate_package_returns_a_distinct_package() {
+        let got = validate_package(
+            &config_with_package(Some("p")),
+            "b",
+            &InstallMethod::Binstall,
+        );
+        assert_eq!(got.unwrap(), Some("p".to_string()));
+    }
+
+    #[test]
+    fn validate_package_equal_to_binary_collapses_to_none() {
+        let got = validate_package(&config_with_package(Some("b")), "b", &InstallMethod::Apt);
+        assert_eq!(got.unwrap(), None);
+    }
+
+    #[test]
+    fn validate_package_rejects_an_invalid_crate_name() {
+        for bad in ["a b", "p;rm -rf /", "-p", "p/q", "$(x)"] {
+            let got = validate_package(
+                &config_with_package(Some(bad)),
+                "b",
+                &InstallMethod::Binstall,
+            );
+            assert!(got.is_err(), "{bad:?} must be rejected");
+        }
+    }
+
+    #[test]
+    fn validate_package_rejected_for_non_binstall_methods() {
+        for method in [InstallMethod::Apt, InstallMethod::Local] {
+            let err = validate_package(&config_with_package(Some("p")), "b", &method)
+                .unwrap_err()
+                .to_string();
+            assert!(err.contains("binstall"), "{err}");
+        }
     }
 
     // ── resolve_crate_wait ─────────────────────────────────────────────────
