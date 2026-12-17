@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- add [orb] package for multi-binary crates(pr [#577])
+
 ### Changed
 
 - docs-add CLAUDE.md with commit and PR rules(pr [#555])
@@ -1545,6 +1549,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#569]: https://github.com/jerus-org/gen-circleci-orb/pull/569
 [#570]: https://github.com/jerus-org/gen-circleci-orb/pull/570
 [#571]: https://github.com/jerus-org/gen-circleci-orb/pull/571
+[#577]: https://github.com/jerus-org/gen-circleci-orb/pull/577
 [Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...HEAD
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.5...v0.2.6
