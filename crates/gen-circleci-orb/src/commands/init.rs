@@ -651,6 +651,7 @@ pub(crate) fn build_bootstrap_config(
             install_method: orb.install_method.clone(),
             base_image: orb.base_image.clone(),
             builder_image: orb.builder_image.clone(),
+            package: existing.orb.as_ref().and_then(|o| o.package.clone()),
             circleci_cli_version: orb.circleci_cli_version.clone(),
             home_url: extras.home_url.clone(),
             source_url: extras.source_url.clone(),

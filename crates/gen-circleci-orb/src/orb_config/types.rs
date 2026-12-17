@@ -321,6 +321,14 @@ pub struct OrbSection {
     /// regeneration (Renovate tracks it in this file). Defaults to
     /// [`DEFAULT_BUILDER_IMAGE`].
     pub builder_image: String,
+    /// The crate to `cargo install` when it is not named after the binary
+    /// (`binstall` install method only). `binary` is what the orb runs;
+    /// `package` is the crate that provides it, set only when the two differ,
+    /// e.g. `package = "jci-audit"` with `binary = "jci-audit-ci"`. When set,
+    /// the Dockerfile runs `cargo install <package> --bin <binary>` and waits
+    /// for crates.io to serve `<package>`. Unset means the crate is named
+    /// `binary`.
+    pub package: Option<String>,
     /// circleci-cli version to install into the generated Docker image. This is a
     /// version *override* only — it does not control *whether* the CLI is
     /// installed. Binaries that intrinsically need the CLI (those exposing a
@@ -422,6 +430,7 @@ impl Default for OrbSection {
             orb_dir: DEFAULT_ORB_DIR.to_string(),
             base_image: DEFAULT_BASE_IMAGE.to_string(),
             builder_image: DEFAULT_BUILDER_IMAGE.to_string(),
+            package: None,
             circleci_cli_version: None,
             install_method: DEFAULT_INSTALL_METHOD.to_string(),
             apt_packages: None,
