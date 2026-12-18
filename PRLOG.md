@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - docs-rewrite user-guide release wiring(pr [#583])
+- docs-fix dead link in crate_wait_attempts doc(pr [#588])
 
 ### Fixed
 
@@ -1570,6 +1571,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#580]: https://github.com/jerus-org/gen-circleci-orb/pull/580
 [#583]: https://github.com/jerus-org/gen-circleci-orb/pull/583
 [#584]: https://github.com/jerus-org/gen-circleci-orb/pull/584
+[#588]: https://github.com/jerus-org/gen-circleci-orb/pull/588
 [Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.8...HEAD
 [0.2.8]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
