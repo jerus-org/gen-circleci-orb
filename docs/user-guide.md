@@ -202,7 +202,9 @@ Re-running after no changes produces `0 created, 0 updated, N unchanged`.
 
 ## CI patching (init)
 
-`init` calls `generate` first, then patches two CI config files additively.
+`init` calls `generate` first, then patches `.circleci/config.yml` additively. It leaves
+`release.yml` alone unless the optional release gate is configured (see
+[release.yml changes](#releaseyml-changes)).
 
 ### Orb visibility: public vs private
 
@@ -231,289 +233,273 @@ gen-circleci-orb init --binary mytool \
 ```
 
 `--private-orb-namespace` controls whether `--private` is passed to `circleci orb create`
-in that namespace's `ensure-orb-registered-<ns>` job. The other namespace's job is unaffected.
+in that namespace's `orb-release-ensure-registered-<ns>` job. The other namespace's job is
+unaffected.
 
 **This must be decided before running `init` for the first time.** CircleCI sets orb
 visibility at creation time and it cannot be changed afterwards. Running `init` again
 with different visibility flags has no effect if the orb already exists —
-the `ensure-orb-registered-<ns>` job silently skips `circleci orb create` when the orb
+the `orb-release-ensure-registered-<ns>` job silently skips `circleci orb create` when the orb
 is already registered.
 
 ### config.yml changes
 
-Added to `orbs:`:
+Everything `init` and `update` write into `config.yml` sits between a pair of markers, so
+`update` can find and rewrite it and leave your own jobs alone:
+
 ```yaml
-orb-tools: circleci/orb-tools@<version>
+# >>> gen-circleci-orb (managed — edits overwritten by 'gen-circleci-orb update')
+...
+# <<< gen-circleci-orb
 ```
 
-Added to `jobs:`:
-```yaml
-build-binary:
-  docker:
-    - image: rust:latest
-  steps:
-    - checkout
-    - run:
-        name: Build binary
-        command: cargo build --release
-    - persist_to_workspace:
-        root: target/release
-        paths: [<binary>]
+Edits inside a marked region are overwritten. Put your own changes outside it.
 
-regenerate-orb:
-  docker:
-    - image: jerusdp/gen-circleci-orb:latest
-  steps:
-    - checkout
-    - attach_workspace:
-        at: /tmp/bin
-    - run:
-        name: Regenerate orb source
-        command: |
-          export PATH="/tmp/bin:$PATH"
-          gen-circleci-orb generate \
-            --binary <binary> \
-            --orb-namespace <ns> \
-            --orb-dir <orb-dir>
+**Orb pins**, added to `orbs:`:
+
+```yaml
+orbs:
+  orb-tools: circleci/orb-tools@<version>
+  # >>> gen-circleci-orb (managed — edits overwritten by 'gen-circleci-orb update')
+  gen-circleci-orb: jerus-org/gen-circleci-orb@<version>
+  # <<< gen-circleci-orb
 ```
 
-`build-binary` compiles the binary from the current source using the official public
-`rust:latest` image and persists it to the CircleCI workspace. This ensures `regenerate-orb`
-always introspects the binary that matches the current commit, not a previously published
-release.
+**Validation workflow.** The jobs are the orb's own, so there are no inline job definitions to
+maintain. Added to the build workflow (`build_workflow`), after your own jobs:
 
-`regenerate-orb` uses the `jerusdp/gen-circleci-orb` Docker image, which has `gen-circleci-orb`
-pre-installed (`debian:13-slim` base). It attaches the workspace at `/tmp/bin` to get the target
-binary, adds it to `$PATH`, then runs `gen-circleci-orb generate`. No runtime installation needed.
-
-Added to the build workflow:
 ```yaml
-- build-binary:
-    requires: [<requires-job>]
-- regenerate-orb:
-    requires: [build-binary]
-- orb-tools/pack:
-    name: pack-orb
-    source_dir: <orb-dir>/src
-    requires: [regenerate-orb]
-- orb-tools/review:
-    name: review-orb
-    source_dir: <orb-dir>/src
-    requires: [pack-orb]
+      # >>> gen-circleci-orb (managed — edits overwritten by 'gen-circleci-orb update')
+      - gen-circleci-orb/build_rust_binary:
+          name: build-binary
+          package: <binary>
+      - gen-circleci-orb/generate:
+          name: regenerate-orb
+          binary: <binary>
+          orb_namespace: <ns>
+          orb_dir: <orb-dir>
+          attach_workspace: true
+          no_record: true        # written when [record] is off
+          persist_orb_workspace: true
+          requires: [build-binary, <requires-job>]
+          filters:
+            branches:
+              ignore:
+                - main
+      - gen-circleci-orb/update:
+          name: check-ci-wiring
+          check: true
+          filters:
+            branches:
+              ignore:
+                - main
+      - orb-tools/pack:
+          name: pack-orb
+          checkout: false
+          source_dir: <orb-dir>/src
+          pre-steps:
+            - attach_workspace:
+                at: .
+          requires: [regenerate-orb]
+          filters:
+            branches:
+              ignore:
+                - main
+      - orb-tools/review:
+          name: review-orb
+          checkout: false
+          source_dir: <orb-dir>/src
+          pre-steps:
+            - attach_workspace:
+                at: .
+          requires: [pack-orb]
+          filters:
+            branches:
+              ignore:
+                - main
+      # <<< gen-circleci-orb
 ```
 
-`build-binary` depends on the user-configured prerequisite job (e.g. `toolkit/common_tests`)
-so the binary is only built after the test suite passes. `orb-tools/pack` validates the orb
-during packing and persists it to the workspace. `orb-tools/review` checks for orb
-best-practice violations.
+- `build_rust_binary` compiles the binary from the current commit and persists it to the
+  workspace, so `generate` always introspects the binary that matches the source rather than a
+  published release.
+- `generate` attaches that workspace, runs `gen-circleci-orb generate` and persists the orb
+  source for the next jobs. With `[record]` enabled it also records the regenerated source onto
+  the PR branch, and the generated block carries its signing settings instead of `no_record`.
+- `update` with `check: true` (`check-ci-wiring`) fails the build when the managed regions are out
+  of date relative to `gen-circleci-orb.toml`. It writes nothing.
+- `orb-tools/pack` validates the orb and `orb-tools/review` checks it against orb best
+  practice. `requires_job` (for example `toolkit/common_tests`) holds the generation back until
+  your own tests pass.
+
+**Tag-triggered orb release.** A whole workflow, `orb-release:`, is added to `config.yml`. It runs
+only for tags that match `crate_tag_prefix` (shown here with `<prefix>`), never for branches:
+
+```yaml
+  # >>> gen-circleci-orb (managed — edits overwritten by 'gen-circleci-orb update')
+  orb-release:
+    jobs:
+      - orb-tools/pack:
+          name: orb-release-pack
+          checkout: false
+          source_dir: <orb-dir>/src
+          pre-steps:
+            - checkout
+            - run:
+                name: Inject release version into executor default tag
+                command: |
+                  VERSION=${CIRCLE_TAG#<prefix>}
+                  ...
+          filters:
+            tags:
+              only: /^<prefix>.*/
+            branches:
+              ignore: /.*/
+
+      - gen-circleci-orb/build_container:
+          name: orb-release-container
+          binary: <binary>
+          docker_namespace: <docker-namespace>
+          orb_dir: <orb-dir>
+          crate_tag_prefix: <prefix>
+          context: [<docker-context>]
+          filters: ...
+
+      # one per namespace
+      - gen-circleci-orb/ensure_orb_registered:
+          name: orb-release-ensure-registered-<ns>
+          orb_name: <ns>/<binary>
+          context: [<orb-context>]
+          filters: ...
+
+      # one per namespace
+      - orb-tools/publish:
+          name: publish-orb-<ns>
+          pre-steps:
+            - run:
+                name: Normalize CIRCLE_TAG for orb version
+                command: |
+                  VERSION=${CIRCLE_TAG#<prefix>}
+                  echo "export CIRCLE_TAG=v${VERSION}" >> "$BASH_ENV"
+          orb_name: <ns>/<binary>
+          pub_type: production
+          vcs_type: github
+          enable_pr_comment: false
+          requires: [orb-release-container, orb-release-pack, orb-release-ensure-registered-<ns>]
+          context: [<orb-context>]
+          filters: ...
+  # <<< gen-circleci-orb
+```
+
+Every job carries the same `filters:` (tag matches `/^<prefix>.*/`, no branches); it is elided
+above after the first. With `--mcp`, a `gen-orb-mcp/build_mcp_server` job is added after the
+publish jobs. The `publish` pre-step converts the crate tag (`<prefix>1.2.3`) into the
+`v1.2.3` form `orb-tools/publish` requires for `pub_type: production`. `build_container` builds
+the image from the crate version in the tag, so the crate must already be on crates.io.
 
 ### release.yml changes
 
-Added to `orbs:`:
-```yaml
-docker: circleci/docker@<version>
-orb-tools: circleci/orb-tools@<version>
+By default `init` and `update` **do not edit `release.yml`**, apart from the optional release
+gate below. The release workflow only releases the crate: when `toolkit/release_crate` pushes the
+`<prefix>` tag, that tag triggers `orb-release:` in `config.yml`, which builds, registers and
+publishes the orb. Nothing in `release.yml` needs to know about the orb.
+
+`[ci] release_after_job` is retired and ignored. See the
+[configuration guide](configuration-guide.md) for removing it.
+
+#### Optional: the release gate
+
+Set `[ci] release_workflow` and `release_gate_before` to check the orb *before* a release can be
+approved:
+
+```toml
+[ci]
+release_workflow = "release"
+release_gate_before = "approve-release"
 ```
 
-Three jobs are added to `jobs:`:
-
-**`build-binary-release`** compiles the release binary and persists it for later use in the
-Docker build. The `-p <binary>` flag scopes the build to the named package, which is required
-in workspace projects where `cargo build --release` without a `-p` flag would compile all
-workspace members.
+`update` then adds a managed block to the release workflow, plus the orb pins it needs:
 
 ```yaml
-build-binary-release:
-  docker:
-    - image: rust:latest
-  steps:
-    - checkout
-    - run:
-        name: Build release binary
-        command: cargo build --release -p <binary>
-    - persist_to_workspace:
-        root: target/release
-        paths: [<binary>]
+      # >>> gen-circleci-orb (managed — edits overwritten by 'gen-circleci-orb update')
+      - gen-circleci-orb/build_rust_binary:
+          name: release-gate-build-binary
+          package: <binary>
+      - gen-circleci-orb/generate:
+          name: release-gate-check-orb
+          binary: <binary>
+          orb_namespace: <ns>
+          orb_dir: <orb-dir>
+          attach_workspace: true
+          check: true
+          requires: [release-gate-build-binary]
+      - orb-tools/pack:
+          name: release-gate-pack-orb
+          source_dir: <orb-dir>/src
+          requires: [release-gate-check-orb]
+      - orb-tools/review:
+          name: release-gate-review-orb
+          source_dir: <orb-dir>/src
+          requires: [release-gate-pack-orb]
+      # <<< gen-circleci-orb
 ```
 
-**`ensure-orb-registered`** checks that the orb namespace entry exists before attempting to
-publish — `orb-tools/publish` fails if the orb has never been registered. This is a separate
-job rather than a pre-step of `orb-tools/publish` because `orb-tools/publish` configures CLI
-authentication in its own steps, which execute after pre-steps. It's the orb's own
-`ensure_orb_registered` job (not a hand-rolled step): it runs on the orb's `default` executor,
-which already has `circleci` baked in by the `cli-installer` Dockerfile stage, and the command
-behind it authenticates via the `CIRCLE_TOKEN` environment variable directly — no `circleci
-setup` step needed. Give it the `orb-publishing` context so `CIRCLE_TOKEN` is injected, and
-require it before `orb-tools/publish`:
+`update` never edits your own jobs, so you add `release-gate-review-orb` to the `requires:` of
+the job named by `release_gate_before` (normally the approval) once. See
+[post-merge-regeneration.md](post-merge-regeneration.md#release-gate) for the gate in full.
 
-```yaml
-- gen-circleci-orb/ensure_orb_registered:
-    orb_name: <namespace>/<binary>
-    context: [orb-publishing]
+### Release ordering
 
-- orb-tools/publish:
-    requires: [ensure-orb-registered, ...]
-    context: [orb-publishing]
-```
-
-**`build-container`** builds and pushes the Docker image for the orb executor. The release
-pipeline is approval-triggered (not tag-triggered), so `$CIRCLE_TAG` is empty. The version
-is read from `versions.env` written by `toolkit/calculate_versions` and persisted to the
-CircleCI workspace. The compiled binary is attached from the `build-binary-release` workspace
-and copied into the Docker build context so the image contains the freshly-built release
-binary. `<docker-namespace>` is the value of `--docker-namespace` — independent of the
-CircleCI orb namespace (`--public-orb-namespace` / `--private-orb-namespace`). The `CRATE_VERSION_<BINARY_UPPERCASED>` variable
-name matches the format written by `toolkit/calculate_versions` (hyphens replaced by
-underscores, all uppercase).
-
-```yaml
-build-container:
-  docker:
-    - image: cimg/base:stable
-  steps:
-    - checkout
-    - setup_remote_docker
-    - attach_workspace:
-        at: /tmp/release-versions
-    - attach_workspace:
-        at: /tmp/bin
-    - run:
-        name: Build and push Docker image
-        command: |
-          source /tmp/release-versions/versions.env
-          VERSION=${CRATE_VERSION_<BINARY_UPPERCASED>}
-          cp /tmp/bin/<binary> <orb-dir>/<binary>
-          docker build -t <docker-namespace>/<binary>:${VERSION} -t <docker-namespace>/<binary>:latest <orb-dir>
-          echo "${DOCKERHUB_PASSWORD}" | docker login -u "${DOCKERHUB_USERNAME}" --password-stdin
-          docker push <docker-namespace>/<binary>:${VERSION}
-          docker push <docker-namespace>/<binary>:latest
-```
-
-> **Out of date.** This describes the earlier design, which anchored these jobs in the release
-> workflow on `--release-after-job`. That option is retired and ignored: the orb release now runs
-> in the tag-triggered `orb-release:` workflow in `config.yml`, and `release.yml` only releases
-> the crate. This section needs rewriting to match.
-
-Added to the release workflow (one `ensure-orb-registered-<ns>` and one
-`orb-tools/publish` per namespace; shown here for two namespaces `ns1`/`ns2`):
-
-```yaml
-- build-binary-release:
-    requires: [<release-after-job>]
-- orb-tools/pack:
-    name: pack-orb-release
-    source_dir: <orb-dir>/src
-    requires: [<release-after-job>]
-- build-container:
-    requires: [build-binary-release]
-    context: [<docker-context>]
-# ── repeated once per namespace ──────────────────────────────────────────────
-- ensure-orb-registered-<ns1>:
-    requires: [<release-after-job>]
-    context: [<orb-context>]
-- orb-tools/publish:
-    name: publish-orb-<ns1>
-    pre-steps:
-      - attach_workspace:
-          at: /tmp/release-versions
-      - run:
-          name: Export orb version as CIRCLE_TAG
-          command: |
-            source /tmp/release-versions/versions.env
-            echo "export CIRCLE_TAG=v${CRATE_VERSION_<BINARY_UPPERCASED>}" >> "$BASH_ENV"
-    orb_name: <ns1>/<binary>
-    pub_type: production
-    vcs_type: github
-    requires: [build-container, pack-orb-release, ensure-orb-registered-<ns1>]
-    context: [<orb-context>]
-- ensure-orb-registered-<ns2>:
-    requires: [<release-after-job>]
-    context: [<orb-context>]
-- orb-tools/publish:
-    name: publish-orb-<ns2>
-    ...
-    requires: [build-container, pack-orb-release, ensure-orb-registered-<ns2>]
-    context: [<orb-context>]
-```
-
-`build-binary-release`, `orb-tools/pack`, and all `ensure-orb-registered-<ns>` jobs run
-in parallel immediately after the approval gate. `build-container` is sequential after
-`build-binary-release` because it needs the compiled binary from the workspace. Each
-`orb-tools/publish` job fans in from `build-container`, `pack-orb-release`, and its own
-namespace's `ensure-orb-registered-<ns>` job — keeping each namespace's publish path
-independent while sharing the single container build.
-
-`orb-tools/publish` requires `$CIRCLE_TAG` to match `^v[0-9]+\.[0-9]+\.[0-9]+$` for
-`pub_type: production`. The pre-steps inject it from `versions.env` via `$BASH_ENV` since
-the pipeline is approval-triggered and `$CIRCLE_TAG` is otherwise empty.
-
-### Release ordering: Docker → orb → crates.io
-
-If the release workflow contains `toolkit/release_crate:`, `init` automatically rewires
-its `requires:` line to list every `publish-orb-<ns>` job. This ensures crates.io is
-published last — after all orb namespaces and the Docker image are live.
-
-With a single `--public-orb-namespace my-org` this produces:
-```yaml
-requires: [publish-orb-my-org]
-```
-
-With `--public-orb-namespace my-org --private-orb-namespace my-org-preprod`:
-```yaml
-requires: [publish-orb-my-org, publish-orb-my-org-preprod]
-```
-
-The publish job names are derived from the namespace values — no additional flag is
-needed. If `toolkit/release_crate:` is not present in the release workflow, this step is
-silently skipped.
+Ordering follows from the tag. `toolkit/release_crate` publishes the crate to crates.io and
+pushes the `<prefix>` tag; the tag starts `orb-release:`, whose `build_container` job installs
+that crate version, and the orb is published once the container, the packed orb and the
+registration are done. So the crate is on crates.io **before** the orb and image are built, not
+after, and `init` does not edit `release_crate`'s `requires:`.
 
 ### Idempotency
 
-`init` checks for existing entries before inserting. Running it twice produces identical
-output. Key idempotency checks for `config.yml`:
+`update` rewrites the contents of each marked region, so running `init` or `update` twice
+produces identical output. Entries you declare yourself **outside** a managed region are left
+alone and not inserted a second time:
 
-- `gen-circleci-orb:` in `orbs:` → skip gen-circleci-orb orb entry
-- `orb-tools:` in `orbs:` → skip orb-tools orb entry
-- `build-binary:` and `regenerate-orb:` in content → skip inline job definitions
-- `orb-tools/pack:` in content → skip validation workflow steps
-- `  orb-release:` in content → skip entire tag-triggered release workflow
+- an existing `orb-tools:` or `gen-circleci-orb:` entry under `orbs:` (and `gen-orb-mcp:` with
+  `--mcp`)
+- an existing `orb-release:` workflow
 
-The idempotency check is presence-based: if the key exists, the entry is left unchanged.
-Version updates are handled separately — see [Keeping CI up to date](#keeping-ci-up-to-date).
+Pin versions inside a managed region are changed by `update`, or by a Renovate bump of the
+`gen-circleci-orb:` pin followed by `update` (see [Keeping CI up to date](#keeping-ci-up-to-date)).
 
 ### Design principle
 
-The release pipeline in `config.yml` uses only public orbs:
+The generated wiring calls jobs from public orbs only:
 
-- `circleci/orb-tools` — pack, review, publish
-- `jerus-org/gen-circleci-orb` — binary build, Docker image build, orb registration
+- `circleci/orb-tools`: pack, review and publish
+- `jerus-org/gen-circleci-orb`: binary build, orb generation and wiring check, container build and
+  orb registration
 
-The `regenerate-orb` job uses the `jerusdp/gen-circleci-orb` Docker image with
-`gen-circleci-orb` pre-installed and does not require the orb being generated to be
-published yet — there is no circular dependency at init time.
+The container build, orb registration and generation logic live in the gen-circleci-orb orb, not
+in your CI file. Bug fixes and improvements to those steps reach every consumer through a bump of
+the `gen-circleci-orb:` pin followed by `update`, without re-running `init`.
 
-Container builds and orb registration logic live in the gen-circleci-orb orb itself
-(`build_container`, `ensure_orb_registered` jobs). This means bug fixes and improvements
-to those steps propagate to all consumers via a Renovate bump to the
-`gen-circleci-orb:` pin — no re-running `init` required.
+There is no circular dependency at `init` time: the validation workflow builds your binary from
+source and generates with the orb's pinned image, so the orb being generated need not exist yet.
 
 ## Bootstrapping sequence
 
 The first release after running `init` triggers this sequence automatically:
 
-1. A `<crate-tag-prefix>*` git tag triggers the `orb-release:` workflow in `config.yml`
-2. `gen-circleci-orb/build_rust_binary` compiles the binary and persists it to workspace
-3. `orb-tools/pack` checks out the repo, injects the release version into the executor
-   `default.yml`, and packs the orb source
-4. `gen-circleci-orb/build_container` pulls the binary from workspace, builds and pushes
-   the Docker image tagged `:<version>` and `:latest`
-5. `gen-circleci-orb/ensure_orb_registered` creates the orb in each namespace if it does
-   not already exist
-6. `orb-tools/publish` publishes the packed orb to each namespace after container, pack,
-   and registration all succeed
-
-There is no circular dependency: `regenerate-orb` (in the build workflow) uses the
-`jerusdp/gen-circleci-orb` Docker image and does not depend on the orb being published.
+1. `toolkit/release_crate` publishes the crate to crates.io and pushes the `<crate-tag-prefix>*`
+   tag. That tag triggers the `orb-release:` workflow in `config.yml`.
+2. These three run in parallel:
+   - `orb-tools/pack` injects the release version into the executor `default.yml` and packs the
+     orb source.
+   - `gen-circleci-orb/build_container` builds the Docker image from that crate version, tags it
+     `:<version>` and `:latest`, and pushes it.
+   - `gen-circleci-orb/ensure_orb_registered` creates the orb in each namespace if it does not
+     already exist.
+3. `orb-tools/publish` publishes the packed orb to each namespace once the container, the pack
+   and that namespace's registration have all succeeded.
+4. With `--mcp`, `gen-orb-mcp/build_mcp_server` runs after publish.
 
 ## Keeping CI up to date
 
