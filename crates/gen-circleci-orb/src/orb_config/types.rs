@@ -404,8 +404,9 @@ pub struct OrbSection {
     ///
     /// Unlike the `Option` fields around it this carries a real default rather
     /// than "unset", so a saved config states the value in force and gives the
-    /// consumer the knob already written out. Floored at 1 and capped at
-    /// [`MAX_CRATE_WAIT_ATTEMPTS`].
+    /// consumer the knob already written out. Floored at 1 and lowered, if
+    /// need be, so the whole wait stays within
+    /// [`MAX_CRATE_WAIT_WINDOW_SECONDS`].
     pub crate_wait_attempts: u32,
     /// Seconds before the second try; each later wait doubles. Floored at 1 —
     /// a zero would spin — and capped at [`MAX_CRATE_WAIT_INTERVAL_SECONDS`].
