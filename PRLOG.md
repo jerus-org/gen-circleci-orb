@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - docs-rewrite user-guide release wiring(pr [#583])
 
+### Fixed
+
+- skip excluded jobs in example.yml(pr [#584])
+
 ## [0.2.8] - 2026-12-17
 
 ### Added
@@ -1565,6 +1569,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#579]: https://github.com/jerus-org/gen-circleci-orb/pull/579
 [#580]: https://github.com/jerus-org/gen-circleci-orb/pull/580
 [#583]: https://github.com/jerus-org/gen-circleci-orb/pull/583
+[#584]: https://github.com/jerus-org/gen-circleci-orb/pull/584
 [Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.8...HEAD
 [0.2.8]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
