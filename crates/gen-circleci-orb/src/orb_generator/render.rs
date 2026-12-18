@@ -1629,6 +1629,42 @@ fn render_set_https_remote_script() -> String {
     "# CircleCI's checkout step injects this rule into ~/.gitconfig:\n#   url.\"ssh://git@github.com\".insteadOf = https://github.com\n# This causes git (and libgit2 used by pcu) to transparently rewrite every\n# HTTPS GitHub URL back to SSH, so git remote set-url has no observable effect\n# on the effective URL. Remove the rule before setting the remote URLs.\ngit config --global --unset-all \"url.ssh://git@github.com.insteadOf\" 2>/dev/null || true\nHTTPS_ORIGIN=\"https://github.com/${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}.git\"\ngit remote set-url origin \"${HTTPS_ORIGIN}\"\ngit remote set-url --push origin \"${HTTPS_ORIGIN}\"\n".to_string()
 }
 
+/// The first leaf, depth first, that `render_subcommand` writes a job for,
+/// with the effective name it is rendered under. Applies the same exclusions:
+/// an interactive subcommand drops its whole subtree, and `generate_job = false`
+/// is looked up by effective name.
+fn first_job_subcommand<'a>(
+    subs: &'a [SubCommand],
+    prefix: &str,
+    effective_names: &HashMap<String, String>,
+    config: Option<&OrbConfig>,
+) -> Option<(&'a SubCommand, String)> {
+    for sub in subs {
+        if is_interactive(config, &sub.name) {
+            continue;
+        }
+        let path = if prefix.is_empty() {
+            sub.name.clone()
+        } else {
+            format!("{prefix}.{}", sub.name)
+        };
+        if sub.is_leaf {
+            let effective = effective_names
+                .get(&path)
+                .cloned()
+                .unwrap_or_else(|| sub.name.clone());
+            if !is_job_suppressed(config, &effective) {
+                return Some((sub, effective));
+            }
+        }
+        if let Some(found) = first_job_subcommand(&sub.subcommands, &path, effective_names, config)
+        {
+            return Some(found);
+        }
+    }
+    None
+}
+
 fn render_example(cli: &CliDefinition, opts: &GenerateOpts, config: Option<&OrbConfig>) -> String {
     let namespace = opts
         .namespaces
@@ -1636,14 +1672,13 @@ fn render_example(cli: &CliDefinition, opts: &GenerateOpts, config: Option<&OrbC
         .map(String::as_str)
         .unwrap_or("my-org");
     let binary = &cli.binary_name;
-    // Use the first non-suppressed leaf subcommand for the example job.
-    let first_sub = cli
-        .subcommands
-        .iter()
-        .find(|s| s.is_leaf && !is_job_suppressed(config, &s.name));
+    // Use the first leaf subcommand that actually gets a job.
+    let effective_names = compute_effective_names(cli, config);
+    let first = first_job_subcommand(&cli.subcommands, "", &effective_names, config);
+    let first_sub = first.as_ref().map(|(sub, _)| *sub);
     // RC010: job names in examples must use snake_case to match generated filenames.
-    let job_name = first_sub
-        .map(|s| s.name.replace('-', "_"))
+    let job_name = first
+        .map(|(_, effective)| effective.replace('-', "_"))
         .unwrap_or_else(|| binary.to_string());
     // Collect required parameters (no default, not boolean) for the example.
     // orb-tools review validates that required params are supplied in examples.
@@ -7851,6 +7886,114 @@ mod tests {
             "the nested 'db init' is ALSO interactive-excluded (bare-name gate applies \
              to every occurrence, not just the first)"
         );
+    }
+
+    /// The example's job, e.g. `mytool/generate`, from `example.yml`.
+    fn example_job(files: &HashMap<PathBuf, String>) -> String {
+        let example = &files[&PathBuf::from("src/examples/example.yml")];
+        example
+            .lines()
+            .find_map(|l| l.trim().strip_prefix("- mytool/"))
+            .map(|j| j.trim_end_matches(':').to_string())
+            .unwrap_or_else(|| panic!("no job in example.yml:\n{example}"))
+    }
+
+    fn interactive_config(names: &[&str]) -> OrbConfig {
+        use crate::orb_config::SubcommandConfig;
+        use indexmap::IndexMap;
+        let mut subcommands = IndexMap::new();
+        for name in names {
+            subcommands.insert(
+                name.to_string(),
+                SubcommandConfig {
+                    interactive: Some(true),
+                    ..SubcommandConfig::default()
+                },
+            );
+        }
+        OrbConfig {
+            subcommand: Some(subcommands),
+            ..OrbConfig::default()
+        }
+    }
+
+    #[test]
+    fn example_skips_an_explicitly_interactive_subcommand() {
+        let cli = make_cli(
+            "mytool",
+            vec![make_leaf("serve", vec![]), make_leaf("generate", vec![])],
+        );
+        let files = generate(&cli, &default_opts(), Some(&interactive_config(&["serve"])));
+        assert!(!files.contains_key(&PathBuf::from("src/jobs/serve.yml")));
+        assert_eq!(example_job(&files), "generate");
+    }
+
+    #[test]
+    fn example_skips_a_default_interactive_subcommand() {
+        let cli = make_cli(
+            "mytool",
+            vec![make_leaf("init", vec![]), make_leaf("generate", vec![])],
+        );
+        let files = generate(&cli, &default_opts(), None);
+        assert!(!files.contains_key(&PathBuf::from("src/jobs/init.yml")));
+        assert_eq!(example_job(&files), "generate");
+    }
+
+    #[test]
+    fn example_names_a_job_nested_under_a_group() {
+        let mut group = make_leaf("ci", vec![]);
+        group.is_leaf = false;
+        group.subcommands = vec![make_leaf("check", vec![])];
+        let cli = make_cli("mytool", vec![group]);
+        let files = generate(&cli, &default_opts(), None);
+        assert!(files.contains_key(&PathBuf::from("src/jobs/check.yml")));
+        assert_eq!(example_job(&files), "check");
+    }
+
+    #[test]
+    fn example_skips_the_subtree_of_an_interactive_group() {
+        let mut group = make_leaf("admin", vec![]);
+        group.is_leaf = false;
+        group.subcommands = vec![make_leaf("wipe", vec![])];
+        let cli = make_cli("mytool", vec![group, make_leaf("generate", vec![])]);
+        let files = generate(&cli, &default_opts(), Some(&interactive_config(&["admin"])));
+        assert_eq!(example_job(&files), "generate");
+    }
+
+    #[test]
+    fn example_uses_the_qualified_name_of_a_colliding_job() {
+        let mut group = make_leaf("ci", vec![]);
+        group.is_leaf = false;
+        group.subcommands = vec![make_leaf("release", vec![])];
+        let cli = make_cli("mytool", vec![group, make_leaf("release", vec![])]);
+        let files = generate(&cli, &default_opts(), None);
+        assert!(files.contains_key(&PathBuf::from("src/jobs/ci_release.yml")));
+        assert_eq!(example_job(&files), "ci_release");
+    }
+
+    #[test]
+    fn example_honours_generate_job_false_on_a_qualified_name() {
+        use crate::orb_config::SubcommandConfig;
+        use indexmap::IndexMap;
+        let mut group = make_leaf("ci", vec![]);
+        group.is_leaf = false;
+        group.subcommands = vec![make_leaf("release", vec![])];
+        let cli = make_cli("mytool", vec![group, make_leaf("release", vec![])]);
+        let mut subcommands = IndexMap::new();
+        subcommands.insert(
+            "ci_release".to_string(),
+            SubcommandConfig {
+                generate_job: Some(false),
+                ..SubcommandConfig::default()
+            },
+        );
+        let config = OrbConfig {
+            subcommand: Some(subcommands),
+            ..OrbConfig::default()
+        };
+        let files = generate(&cli, &default_opts(), Some(&config));
+        assert!(!files.contains_key(&PathBuf::from("src/jobs/ci_release.yml")));
+        assert_eq!(example_job(&files), "release");
     }
 
     #[test]
