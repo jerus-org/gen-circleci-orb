@@ -3,43 +3,35 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.2.9] - 2026-12-31
+
+Summary: Dependencies[6], Fixed[1]
+
+### Fixed
+
+ - fix: skip excluded jobs in example.yml
+
+### Dependencies
+
+ - Updated dependencies: uuid 1.30.1, tokio 1.55.1, thiserror 2.0.28, serde 1.0.230, toolkit 8.1.4, pcu 0.7.1
 
 ## [0.2.8] - 2026-12-17
 
-Summary: Added[1], Fixed[21]
+Summary: Added[1], Dependencies[21]
 
 ### Added
 
  - feat: add [orb] package for multi-binary crates
 
-### Fixed
+### Dependencies
 
- - fix(deps): update rust crate similar to 3.3.0
- - fix(deps): update rust crate toml_edit to 0.25.22
- - fix(deps): update rust crate toml_edit to 0.25.21
- - fix(deps): update rust crate toml to 1.2.3
- - fix(deps): update rust crate tokio to 1.54.2
- - fix(deps): update rust crate rstest to 0.29.1
- - fix(deps): update rust crate indexmap to 2.15.0
- - fix(deps): update rust crate dialoguer to 0.12.1
- - fix(deps): update rust crate console to 0.16.8
- - fix(deps): update rust crate clap to 4.6.10
- - fix(deps): update rust crate pcu to 0.7.0
- - fix(deps): update dependency toolkit to v8.1.1
- - fix(deps): update rust crate rstest to 0.29.0
- - fix(deps): update rust crate uuid to 1.29.3
- - fix(deps): update rust crate toml_edit to 0.25.20
- - fix(deps): update rust crate toml to 1.2.2
- - fix(deps): update rust crate regex to 1.13.2
- - fix(deps): update rust crate pcu to 0.6.42
- - fix(deps): update rust crate clap to 4.6.9
- - fix(deps): update rust crate anyhow to 1.0.105
- - fix(deps): update dependency toolkit to v8.1.0
+ - Updated dependencies: similar 3.3.0, toml_edit 0.25.22, toml 1.2.3, tokio 1.54.2, rstest 0.29.1, indexmap 2.15.0, dialoguer 0.12.1, console 0.16.8, clap 4.6.10, pcu 0.7.0, toolkit 8.1.1, uuid 1.29.3, regex 1.13.2, anyhow 1.0.105
 
 ## [0.2.7] - 2026-11-04
 
-Summary: Added[2], Chore[1], Fixed[5]
+Summary: Added[2], Dependencies[3], Fixed[2]
 
 ### Added
 
@@ -50,13 +42,14 @@ Summary: Added[2], Chore[1], Fixed[5]
 
  - fix(orb): report whether the checkout key was dropped, and why not
  - fix(orb): a fork build checks the committed orb and keeps its checkout key
- - fix(deps): update rust crate similar to 3.2.1
- - fix(deps): update rust crate uuid to 1.29.0
- - fix(deps): update rust crate pcu to 0.6.40
+
+### Dependencies
+
+ - Updated dependencies: similar 3.2.1, uuid 1.29.0, pcu 0.6.40
 
 ## [0.2.6] - 2026-10-22
 
-Summary: Added[5], Changed[1], Chore[1], Documentation[2], Fixed[9]
+Summary: Added[5], Changed[1], Dependencies[3], Fixed[6]
 
 ### Added
 
@@ -73,18 +66,19 @@ Summary: Added[5], Changed[1], Chore[1], Documentation[2], Fixed[9]
  - fix(config): apply review of the step when check
  - fix(config): apply review of the option-coverage check
  - fix(config): report a load failure with the key problems in config validate
- - fix(deps): update rust crate rstest to 0.28.0
- - fix(deps): update rust crate tokio to 1.54.0
- - fix(deps): update rust crate pcu to 0.6.39
  - fix(config): apply review of strict job_group key check
 
 ### Changed
 
  - refactor(config): derive the known job_group keys from the structs
 
+### Dependencies
+
+ - Updated dependencies: rstest 0.28.0, tokio 1.54.0, pcu 0.6.39
+
 ## [0.2.5] - 2026-10-11
 
-Summary: Added[1], Chore[1], Fixed[7]
+Summary: Added[1], Dependencies[4], Fixed[3]
 
 ### Added
 
@@ -94,27 +88,23 @@ Summary: Added[1], Chore[1], Fixed[7]
 
  - fix(ci): address review of always-generate change
  - fix(ci): always generate on skip-pattern branches
- - fix(deps): update rust crate uuid to 1.28.0
- - fix(deps): update rust crate toml_edit to 0.25.17
- - fix(deps): update rust crate toml to 1.1.8
  - fix(config): harden rustup_components
- - fix(deps): update rust crate tokio to 1.53.2
+
+### Dependencies
+
+ - Updated dependencies: uuid 1.28.0, toml_edit 0.25.17, toml 1.1.8, tokio 1.53.2
 
 ## [0.2.4] - 2026-10-03
 
-Summary: Chore[1], Fixed[5]
+Summary: Dependencies[5]
 
-### Fixed
+### Dependencies
 
- - fix(deps): update dependency toolkit to v8.0.3
- - fix(deps): update rust crate uuid to 1.27.0
- - fix(deps): update rust crate pcu to 0.6.38
- - fix(deps): update rust crate pcu to 0.6.38
- - fix(deps): update dependency toolkit to v8.0.2
+ - Updated dependencies: toolkit 8.0.3, uuid 1.27.0, pcu 0.6.38
 
 ## [0.2.3] - 2026-10-02
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -122,7 +112,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.2.2] - 2026-10-02
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -130,7 +120,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.2.1] - 2026-10-02
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -138,21 +128,34 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.2.0] - 2026-09-30
 
-Summary: Added[1], Chore[2], Fixed[3]
+Summary: Breaking Changes[1], Dependencies[2], Fixed[1]
 
-### Added
+### Breaking Changes
 
  - feat!: check-only post-merge chain, release gate
+   the post-merge chain no longer regenerates, records or
+   pushes to main; it only checks. Its `post-merge-regenerate-orb` job is
+   replaced by `post-merge-check-orb`, and hand-added jobs that require it
+   must be updated. On skip-pattern PR branches (e.g. Renovate) the
+   validation workflow's orb jobs are filtered out rather than halted, so
+   they no longer appear. `[post_merge_regen]` is deprecated in favour of
+   `[post_merge_check]`, and having both is an error. `init` writes
+   `[post_merge_check]`, and its flags are renamed from
+   `--post-merge-regen*` to `--post-merge-check*`; the old names remain as
+   aliases. `generate --allow-main-record` (the orb's `allow_main_record`
+   parameter) is deprecated.
 
 ### Fixed
 
- - fix(deps): update rust crate pcu to 0.6.37
- - fix(deps): update rust crate config to 0.15.27
  - fix: release gate verifies, never edits approval
+
+### Dependencies
+
+ - Updated dependencies: pcu 0.6.37, config 0.15.27
 
 ## [0.1.28] - 2026-09-29
 
-Summary: Added[2], Chore[1], Fixed[2], Testing[1]
+Summary: Added[2], Fixed[2]
 
 ### Added
 
@@ -166,7 +169,7 @@ Summary: Added[2], Chore[1], Fixed[2], Testing[1]
 
 ## [0.1.27] - 2026-09-25
 
-Summary: Chore[1], Fixed[2], Testing[1]
+Summary: Fixed[2]
 
 ### Fixed
 
@@ -175,33 +178,32 @@ Summary: Chore[1], Fixed[2], Testing[1]
 
 ## [0.1.26] - 2026-09-25
 
-Summary: Added[1], Chore[1], Fixed[2]
+Summary: Added[1], Dependencies[2]
 
 ### Added
 
  - feat: workspace-sourced job parameters
 
-### Fixed
+### Dependencies
 
- - fix(deps): update rust crate pcu to 0.6.36
- - fix(deps): update rust crate thiserror to 2.0.21
+ - Updated dependencies: pcu 0.6.36, thiserror 2.0.21
 
 ## [0.1.25] - 2026-09-22
 
-Summary: Added[2], Chore[1], Fixed[1]
+Summary: Added[2], Dependencies[1]
 
 ### Added
 
  - feat: highlight the file name in update reports
  - feat: give --check argument errors remedy detail
 
-### Fixed
+### Dependencies
 
  - fix(deps): update rust crate config to 0.15.26
 
 ## [0.1.24] - 2026-09-21
 
-Summary: Added[1], Changed[1], Chore[1]
+Summary: Added[1], Changed[1]
 
 ### Added
 
@@ -213,7 +215,7 @@ Summary: Added[1], Changed[1], Chore[1]
 
 ## [0.1.23] - 2026-09-21
 
-Summary: Added[1], Chore[1], Testing[2]
+Summary: Added[1]
 
 ### Added
 
@@ -221,7 +223,7 @@ Summary: Added[1], Chore[1], Testing[2]
 
 ## [0.1.22] - 2026-09-20
 
-Summary: Added[3], Changed[1], Chore[1], Documentation[2], Fixed[14], Testing[2]
+Summary: Added[3], Changed[1], Dependencies[1], Fixed[13]
 
 ### Added
 
@@ -235,7 +237,6 @@ Summary: Added[3], Changed[1], Chore[1], Documentation[2], Fixed[14], Testing[2]
  - fix: never share same-named job group options
  - fix: key orb_name lookups by effective name
  - fix: resolve restricted params in job groups
- - fix(deps): update dependency toolkit to v8
  - fix: don't misread a wrapped Commands: entry
  - fix: enable wrap_help so -h/--help actually wrap
  - fix: make every flag's short help one sentence
@@ -250,9 +251,13 @@ Summary: Added[3], Changed[1], Chore[1], Documentation[2], Fixed[14], Testing[2]
 
  - refactor: bind job group keys in one table
 
+### Dependencies
+
+ - fix(deps): update dependency toolkit to v8
+
 ## [0.1.21] - 2026-09-16
 
-Summary: Chore[1], Fixed[10], Testing[3]
+Summary: Dependencies[1], Fixed[9]
 
 ### Fixed
 
@@ -262,14 +267,17 @@ Summary: Chore[1], Fixed[10], Testing[3]
  - fix: name the full path in naming/coverage errors
  - fix: nested subcommand support beyond depth 1
  - fix: prefix generated env vars with GCO_ (#370)
- - fix(deps): update rust crate rstest to 0.27.0
  - fix: apply #369 review findings
  - fix: rename restricted params in jobs (#369)
  - fix: use a real diff for drift summary
 
+### Dependencies
+
+ - fix(deps): update rust crate rstest to 0.27.0
+
 ## [0.1.20] - 2026-09-15
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -277,19 +285,19 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.1.19] - 2026-09-15
 
-Summary: Added[1], Chore[1], Fixed[1], Testing[3]
+Summary: Added[1], Dependencies[1]
 
 ### Added
 
  - feat: explicit [post_merge_regen].requires config
 
-### Fixed
+### Dependencies
 
  - fix(deps): update rust crate clap to 4.6.7
 
 ## [0.1.18] - 2026-09-14
 
-Summary: Changed[1], Chore[1], Fixed[1]
+Summary: Changed[1], Fixed[1]
 
 ### Fixed
 
@@ -301,7 +309,7 @@ Summary: Changed[1], Chore[1], Fixed[1]
 
 ## [0.1.17] - 2026-09-14
 
-Summary: Chore[1], Documentation[1], Fixed[5]
+Summary: Fixed[5]
 
 ### Fixed
 
@@ -313,7 +321,7 @@ Summary: Chore[1], Documentation[1], Fixed[5]
 
 ## [0.1.16] - 2026-09-13
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -321,11 +329,11 @@ Summary: Added[1], Chore[1]
 
 ## [0.1.15] - 2026-09-12
 
-Summary: Chore[2]
+No notable changes.
 
 ## [0.1.14] - 2026-09-12
 
-Summary: Changed[1], Chore[1], Fixed[1]
+Summary: Changed[1], Fixed[1]
 
 ### Fixed
 
@@ -337,22 +345,19 @@ Summary: Changed[1], Chore[1], Fixed[1]
 
 ## [0.1.13] - 2026-09-11
 
-Summary: Added[1], Chore[1], Fixed[4]
+Summary: Added[1], Dependencies[4]
 
 ### Added
 
  - feat: test_generation replaces live_regenerate
 
-### Fixed
+### Dependencies
 
- - fix(deps): update rust crate uuid to 1.26.1
- - fix(deps): update rust crate toml to 1.1.6
- - fix(deps): update rust crate console to 0.16.6
- - fix(deps): update rust crate toml_edit to 0.25.15
+ - Updated dependencies: uuid 1.26.1, toml 1.1.6, console 0.16.6, toml_edit 0.25.15
 
 ## [0.1.12] - 2026-09-11
 
-Summary: Added[1], Changed[1], Chore[1], Fixed[5], Testing[2]
+Summary: Added[1], Changed[1], Fixed[5]
 
 ### Added
 
@@ -372,7 +377,7 @@ Summary: Added[1], Changed[1], Chore[1], Fixed[5], Testing[2]
 
 ## [0.1.11] - 2026-09-09
 
-Summary: Added[2], Chore[2], Fixed[10]
+Summary: Added[2], Dependencies[2], Fixed[8]
 
 ### Added
 
@@ -381,8 +386,6 @@ Summary: Added[2], Chore[2], Fixed[10]
 
 ### Fixed
 
- - fix(deps): update rust crate toml to 1.1.5
- - fix(deps): update rust crate indexmap to 2.14.2
  - fix: also validate enum overrides against values
  - fix: reject unparseable param override values
  - fix: add merge_verbosity opt-out, struct-update
@@ -392,9 +395,13 @@ Summary: Added[2], Chore[2], Fixed[10]
  - fix: cover underscore-named flags, tidy comments
  - fix: anchor is_builtin_decl match
 
+### Dependencies
+
+ - Updated dependencies: toml 1.1.5, indexmap 2.14.2
+
 ## [0.1.10] - 2026-09-02
 
-Summary: Added[1], Chore[1], Documentation[1], Fixed[13]
+Summary: Added[1], Dependencies[4], Fixed[9]
 
 ### Added
 
@@ -404,29 +411,29 @@ Summary: Added[1], Chore[1], Documentation[1], Fixed[13]
 
  - fix: adapt orb registration to circleci-cli 1.0
  - fix: extract circleci-cli by name, not --strip
- - fix(deps): update rust crate uuid to 1.26.0
- - fix(deps): update rust crate pcu to 0.6.34
- - fix(deps): update rust crate indexmap to 2.14.1
  - fix: capture short_about at parse time
  - fix: remove stale doc comment
  - fix: cap generated step name to a short label
- - fix(deps): update rust crate uuid to 1.25.0
  - fix: fmt error
  - fix: integration tests\n\nIntegration tests need to use binaries that are installed. Previously they\nused gen-orb-mcp which is not longer installed in the ci container.\n Replace with kdeets and gen-changelog which should be more durable.
  - fix: reduce cognitive complexity of step check
  - fix: trim requires_git_auth doc comment
 
+### Dependencies
+
+ - Updated dependencies: uuid 1.26.0, pcu 0.6.34, indexmap 2.14.1
+
 ## [0.1.9] - 2026-08-22
 
-Summary: Chore[1], Fixed[1]
+Summary: Dependencies[1]
 
-### Fixed
+### Dependencies
 
  - fix(deps): update rust crate pcu to 0.6.33
 
 ## [0.1.8] - 2026-08-20
 
-Summary: Chore[1], Fixed[2]
+Summary: Fixed[2]
 
 ### Fixed
 
@@ -435,25 +442,27 @@ Summary: Chore[1], Fixed[2]
 
 ## [0.1.7] - 2026-08-17
 
-Summary: Changed[1], Chore[1], Fixed[3]
+Summary: Changed[1], Dependencies[2], Fixed[1]
 
 ### Fixed
 
- - fix(deps): update rust crate uuid to 1.24.1
- - fix(deps): update rust crate pcu to 0.6.32
  - fix: join description with single space (#312)
 
 ### Changed
 
  - refactor: don't push blank into collect_block
 
+### Dependencies
+
+ - Updated dependencies: uuid 1.24.1, pcu 0.6.32
+
 ## [0.1.6] - 2026-08-11
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.1.5] - 2026-08-11
 
-Summary: Added[2], Changed[11], Chore[2], Documentation[4], Fixed[24], Testing[1]
+Summary: Added[2], Changed[11], Dependencies[4], Fixed[20], Security[1]
 
 ### Added
 
@@ -462,9 +471,6 @@ Summary: Added[2], Changed[11], Chore[2], Documentation[4], Fixed[24], Testing[1
 
 ### Fixed
 
- - fix(deps): update rust crate toml to 1.1.4
- - fix(deps): update rust crate thiserror to 2.0.20
- - fix(deps): update rust crate clap to 4.6.6
  - fix: prune orphans at any depth
  - fix: stop update reformatting blank lines it does not own
  - fix: give the staging path a uuid rather than a clock reading
@@ -485,7 +491,6 @@ Summary: Added[2], Changed[11], Chore[2], Documentation[4], Fixed[24], Testing[1
  - fix: let init gather its required values interactively
  - fix: widen the crates.io propagation gate to ten minutes
  - fix: stop option blocks swallowing later options
- - fix(deps): update rust crate pcu to 0.6.30
 
 ### Changed
 
@@ -501,9 +506,17 @@ Summary: Added[2], Changed[11], Chore[2], Documentation[4], Fixed[24], Testing[1
  - refactor: split merge_table into dispatch, cleanup and removal
  - refactor: give the crate-wait settings real defaults, not None
 
+### Security
+
+ - chore: depend on pcu without its attest feature
+
+### Dependencies
+
+ - Updated dependencies: toml 1.1.4, thiserror 2.0.20, clap 4.6.6, pcu 0.6.30
+
 ## [0.1.4] - 2026-07-27
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -511,32 +524,26 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.1.3] - 2026-07-27
 
-Summary: Added[1], Chore[3], Documentation[3], Fixed[4]
+Summary: Added[1], Dependencies[4]
 
 ### Added
 
  - feat: add cargo_tools to install tools into executor
 
-### Fixed
+### Dependencies
 
- - fix(deps): update rust crate trycmd to 1.2.1
- - fix(deps): update rust crate tokio to 1.53.1
- - fix(deps): update rust crate pcu to 0.6.29
- - fix(deps): update rust crate clap to 4.6.4
+ - Updated dependencies: trycmd 1.2.1, tokio 1.53.1, pcu 0.6.29, clap 4.6.4
 
 ## [0.1.2] - 2026-07-20
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.1.1] - 2026-07-19
 
-Summary: Changed[2], Chore[1], Fixed[4]
+Summary: Changed[2], Dependencies[3], Fixed[1]
 
 ### Fixed
 
- - fix(deps): update rust crate thiserror to 2.0.19
- - fix(deps): update rust crate serde to 1.0.229
- - fix(deps): update rust crate anyhow to 1.0.104
  - fix: pin container version + gate on index lag
 
 ### Changed
@@ -544,25 +551,25 @@ Summary: Changed[2], Chore[1], Fixed[4]
  - refactor: emit apt-get install one pkg per line
  - refactor: drop orb-release-binary + verify-orb
 
+### Dependencies
+
+ - Updated dependencies: thiserror 2.0.19, serde 1.0.229, anyhow 1.0.104
+
 ## [0.1.0] - 2026-07-17
 
-Summary: Chore[1], Documentation[2], Fixed[5]
+Summary: Dependencies[5]
 
-### Fixed
+### Dependencies
 
- - fix(deps): update rust crate tokio to 1.53.0
- - fix(deps): update rust crate regex to 1.13.1
- - fix(deps): update rust crate toml to 1.1.3
- - fix(deps): update rust crate tokio to 1.52.4
- - fix(deps): update rust crate clap to 4.6.2
+ - Updated dependencies: tokio 1.53.0, regex 1.13.1, toml 1.1.3, clap 4.6.2
 
 ## [0.0.62] - 2026-07-09
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.61] - 2026-07-08
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -570,15 +577,15 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.60] - 2026-07-06
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.59] - 2026-07-06
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.58] - 2026-07-06
 
-Summary: Added[1], Chore[1], Fixed[2]
+Summary: Added[1], Fixed[2]
 
 ### Added
 
@@ -591,7 +598,7 @@ Summary: Added[1], Chore[1], Fixed[2]
 
 ## [0.0.57] - 2026-07-03
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -599,7 +606,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.0.56] - 2026-07-03
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -607,7 +614,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.0.55] - 2026-07-02
 
-Summary: Added[1], Chore[1], Fixed[7]
+Summary: Added[1], Dependencies[4], Fixed[3]
 
 ### Added
 
@@ -615,17 +622,17 @@ Summary: Added[1], Chore[1], Fixed[7]
 
 ### Fixed
 
- - fix(deps): update rust crate pcu to 0.6.28
- - fix(deps): update rust crate console to 0.16.4
- - fix(deps): update rust crate config to 0.15.25
- - fix(deps): update rust crate anyhow to 1.0.103
  - fix: require [orb], warn on missing [record]
  - fix: config completeness + round-trip stability
  - fix: bump gen-orb-mcp orb default to 0.1.48
 
+### Dependencies
+
+ - Updated dependencies: pcu 0.6.28, console 0.16.4, config 0.15.25, anyhow 1.0.103
+
 ## [0.0.54] - 2026-06-30
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -633,7 +640,7 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.53] - 2026-06-25
 
-Summary: Added[5], Chore[1], Documentation[1]
+Summary: Added[5]
 
 ### Added
 
@@ -645,7 +652,7 @@ Summary: Added[5], Chore[1], Documentation[1]
 
 ## [0.0.52] - 2026-06-24
 
-Summary: Added[1], Changed[1], Chore[1], Fixed[1]
+Summary: Added[1], Changed[1], Fixed[1]
 
 ### Added
 
@@ -661,7 +668,7 @@ Summary: Added[1], Changed[1], Chore[1], Fixed[1]
 
 ## [0.0.51] - 2026-06-23
 
-Summary: Chore[2], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -669,7 +676,7 @@ Summary: Chore[2], Fixed[1]
 
 ## [0.0.50] - 2026-06-23
 
-Summary: Added[3], Changed[1], Chore[1], Fixed[2]
+Summary: Added[3], Changed[1], Dependencies[1], Fixed[1]
 
 ### Added
 
@@ -679,16 +686,19 @@ Summary: Added[3], Changed[1], Chore[1], Fixed[2]
 
 ### Fixed
 
- - fix(deps): update rust crate pcu to 0.6.27
  - fix: stage repo-relative orb pathspec for auto-record
 
 ### Changed
 
  - refactor: collapse own regenerate/push to one job; image gets ssh tooling
 
+### Dependencies
+
+ - fix(deps): update rust crate pcu to 0.6.27
+
 ## [0.0.49] - 2026-06-19
 
-Summary: Added[1], Chore[1], Fixed[1]
+Summary: Added[1], Fixed[1]
 
 ### Added
 
@@ -700,34 +710,30 @@ Summary: Added[1], Chore[1], Fixed[1]
 
 ## [0.0.48] - 2026-06-18
 
-Summary: Added[3], Chore[1], Fixed[14]
+Summary: Added[2], Dependencies[11], Fixed[3], Security[1]
 
 ### Added
 
  - feat: config-driven auto-record
- - feat: generate --record auto-commits regenerated orb
  - feat: suppress config subcommands from orb job generation
 
 ### Fixed
 
- - fix(deps): update rust crate pcu to 0.6.25
- - fix(deps): update rust crate pcu to 0.6.24
- - fix(deps): update rust crate config to 0.15.24
- - fix(deps): update rust crate pcu to 0.6.23
  - fix: prune orphaned orb files (#120)
  - fix: RC010 param keys + run sonarcloud on main
  - fix: enum orb param defaults to first value, not empty
- - fix(deps): update rust crate toml to v1
- - fix(deps): update rust crate dialoguer to 0.12.0
- - fix(deps): update rust crate console to 0.16.3
- - fix(deps): update rust crate tempfile to 3.27.0
- - fix(deps): update rust crate regex to 1.12.4
- - fix(deps): update rust crate indexmap to 2.14.0
- - fix(deps): update rust crate clap to 4.6.1
+
+### Security
+
+ - feat: generate --record auto-commits regenerated orb
+
+### Dependencies
+
+ - Updated dependencies: pcu 0.6.25, config 0.15.24, toml 1, dialoguer 0.12.0, console 0.16.3, tempfile 3.27.0, regex 1.12.4, indexmap 2.14.0, clap 4.6.1
 
 ## [0.0.47] - 2026-06-12
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -735,7 +741,7 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.46] - 2026-06-11
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -743,7 +749,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.0.45] - 2026-06-05
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -751,7 +757,7 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.44] - 2026-06-04
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -759,7 +765,7 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.43] - 2026-06-04
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -767,19 +773,19 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.42] - 2026-06-03
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.41] - 2026-06-03
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.40] - 2026-06-03
 
-Summary: Chore[2]
+No notable changes.
 
 ## [0.0.39] - 2026-06-03
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -787,7 +793,7 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.38] - 2026-06-02
 
-Summary: Added[5], Chore[1], Fixed[5]
+Summary: Added[5], Fixed[5]
 
 ### Added
 
@@ -807,7 +813,7 @@ Summary: Added[5], Chore[1], Fixed[5]
 
 ## [0.0.37] - 2026-05-29
 
-Summary: Added[1], Chore[1], Fixed[2]
+Summary: Added[1], Fixed[2]
 
 ### Added
 
@@ -820,7 +826,7 @@ Summary: Added[1], Chore[1], Fixed[2]
 
 ## [0.0.36] - 2026-05-29
 
-Summary: Added[1], Chore[1], Fixed[1]
+Summary: Added[1], Fixed[1]
 
 ### Added
 
@@ -832,7 +838,7 @@ Summary: Added[1], Chore[1], Fixed[1]
 
 ## [0.0.35] - 2026-05-29
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -840,7 +846,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.0.34] - 2026-05-28
 
-Summary: Added[7], Changed[1], Chore[1], Fixed[2]
+Summary: Added[7], Changed[1], Fixed[2]
 
 ### Added
 
@@ -863,11 +869,11 @@ Summary: Added[7], Changed[1], Chore[1], Fixed[2]
 
 ## [0.0.33] - 2026-05-28
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.32] - 2026-05-28
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -875,7 +881,7 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.31] - 2026-05-27
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -883,7 +889,7 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.30] - 2026-05-27
 
-Summary: Added[1], Chore[1], Fixed[6]
+Summary: Added[1], Fixed[6]
 
 ### Added
 
@@ -900,7 +906,7 @@ Summary: Added[1], Chore[1], Fixed[6]
 
 ## [0.0.29] - 2026-05-26
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -908,7 +914,7 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.28] - 2026-05-26
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -916,19 +922,19 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.0.27] - 2026-05-25
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.26] - 2026-05-25
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.25] - 2026-05-23
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.24] - 2026-05-22
 
-Summary: Added[1], Chore[1]
+Summary: Added[1]
 
 ### Added
 
@@ -936,7 +942,7 @@ Summary: Added[1], Chore[1]
 
 ## [0.0.23] - 2026-05-15
 
-Summary: Added[3], Changed[2], Chore[2], Documentation[1], Fixed[1]
+Summary: Added[3], Changed[2], Fixed[1]
 
 ### Added
 
@@ -955,7 +961,7 @@ Summary: Added[3], Changed[2], Chore[2], Documentation[1], Fixed[1]
 
 ## [0.0.22] - 2026-05-13
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -963,7 +969,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.0.21] - 2026-05-13
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -971,7 +977,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.0.19] - 2026-05-13
 
-Summary: Added[1], Changed[1], Chore[1]
+Summary: Added[1], Changed[1]
 
 ### Added
 
@@ -983,7 +989,7 @@ Summary: Added[1], Changed[1], Chore[1]
 
 ## [0.0.18] - 2026-05-12
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -991,7 +997,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.0.17] - 2026-05-12
 
-Summary: Chore[1], Fixed[2]
+Summary: Fixed[2]
 
 ### Fixed
 
@@ -1000,23 +1006,23 @@ Summary: Chore[1], Fixed[2]
 
 ## [0.0.16] - 2026-05-07
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.15] - 2026-05-07
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.14] - 2026-05-07
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.13] - 2026-05-06
 
-Summary: Chore[1]
+No notable changes.
 
 ## [0.0.12] - 2026-05-06
 
-Summary: Chore[1], Fixed[2]
+Summary: Fixed[2]
 
 ### Fixed
 
@@ -1025,7 +1031,7 @@ Summary: Chore[1], Fixed[2]
 
 ## [0.0.11] - 2026-05-05
 
-Summary: Added[1], Chore[1], Fixed[2]
+Summary: Added[1], Fixed[2]
 
 ### Added
 
@@ -1038,7 +1044,7 @@ Summary: Added[1], Chore[1], Fixed[2]
 
 ## [0.0.10] - 2026-05-05
 
-Summary: Added[4], Changed[2], Chore[1], Fixed[1]
+Summary: Added[4], Changed[2], Fixed[1]
 
 ### Added
 
@@ -1058,7 +1064,7 @@ Summary: Added[4], Changed[2], Chore[1], Fixed[1]
 
 ## [0.0.9] - 2026-05-05
 
-Summary: Chore[1], Fixed[12]
+Summary: Fixed[12]
 
 ### Fixed
 
@@ -1077,7 +1083,7 @@ Summary: Chore[1], Fixed[12]
 
 ## [0.0.8] - 2026-05-01
 
-Summary: Added[1], Chore[1], Fixed[7], Testing[1]
+Summary: Added[1], Fixed[7]
 
 ### Added
 
@@ -1095,7 +1101,7 @@ Summary: Added[1], Chore[1], Fixed[7], Testing[1]
 
 ## [0.0.7] - 2026-05-01
 
-Summary: Chore[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -1103,7 +1109,7 @@ Summary: Chore[1], Fixed[1]
 
 ## [0.0.6] - 2026-05-01
 
-Summary: Changed[1], Chore[1], Fixed[4]
+Summary: Changed[1], Fixed[4]
 
 ### Fixed
 
@@ -1118,7 +1124,7 @@ Summary: Changed[1], Chore[1], Fixed[4]
 
 ## [0.0.5] - 2026-04-30
 
-Summary: Chore[1], Documentation[1], Fixed[1]
+Summary: Fixed[1]
 
 ### Fixed
 
@@ -1126,7 +1132,7 @@ Summary: Chore[1], Documentation[1], Fixed[1]
 
 ## [0.0.4] - 2026-04-29
 
-Summary: Chore[1], Fixed[2]
+Summary: Fixed[2]
 
 ### Fixed
 
@@ -1135,7 +1141,7 @@ Summary: Chore[1], Fixed[2]
 
 ## [0.0.3] - 2026-04-29
 
-Summary: Changed[1], Chore[1], Fixed[1]
+Summary: Changed[1], Fixed[1]
 
 ### Fixed
 
@@ -1147,7 +1153,7 @@ Summary: Changed[1], Chore[1], Fixed[1]
 
 ## [0.0.2] - 2026-04-28
 
-Summary: Added[1], Chore[1], Documentation[1]
+Summary: Added[1]
 
 ### Added
 
@@ -1155,7 +1161,7 @@ Summary: Added[1], Chore[1], Documentation[1]
 
 ## [0.0.1] - 2026-04-28
 
-Summary: Added[2], Chore[1], Fixed[2], Testing[1]
+Summary: Added[2], Fixed[2]
 
 ### Added
 
@@ -1169,106 +1175,107 @@ Summary: Added[2], Chore[1], Fixed[2], Testing[1]
 
 ## [0.0.0] - 2026-04-16
 
-Summary: Chore[2]
+No notable changes.
 
-[Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...HEAD
-[0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
-[0.2.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.5...v0.2.6
-[0.2.5]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.4...v0.2.5
-[0.2.4]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.3...v0.2.4
-[0.2.3]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.2...v0.2.3
-[0.2.2]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.1...v0.2.2
-[0.2.1]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.28...v0.2.0
-[0.1.28]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.27...v0.1.28
-[0.1.27]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.26...v0.1.27
-[0.1.26]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.25...v0.1.26
-[0.1.25]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.24...v0.1.25
-[0.1.24]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.23...v0.1.24
-[0.1.23]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.22...v0.1.23
-[0.1.22]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.21...v0.1.22
-[0.1.21]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.20...v0.1.21
-[0.1.20]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.19...v0.1.20
-[0.1.19]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.18...v0.1.19
-[0.1.18]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.17...v0.1.18
-[0.1.17]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.16...v0.1.17
-[0.1.16]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.15...v0.1.16
-[0.1.15]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.14...v0.1.15
-[0.1.14]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.13...v0.1.14
-[0.1.13]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.12...v0.1.13
-[0.1.12]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.11...v0.1.12
-[0.1.11]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.10...v0.1.11
-[0.1.10]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.9...v0.1.10
-[0.1.9]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.8...v0.1.9
-[0.1.8]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.7...v0.1.8
-[0.1.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.6...v0.1.7
-[0.1.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.5...v0.1.6
-[0.1.5]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.4...v0.1.5
-[0.1.4]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.3...v0.1.4
-[0.1.3]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.2...v0.1.3
-[0.1.2]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.62...v0.1.0
-[0.0.62]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.61...v0.0.62
-[0.0.61]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.60...v0.0.61
-[0.0.60]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.59...v0.0.60
-[0.0.59]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.58...v0.0.59
-[0.0.58]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.57...v0.0.58
-[0.0.57]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.56...v0.0.57
-[0.0.56]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.55...v0.0.56
-[0.0.55]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.54...v0.0.55
-[0.0.54]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.53...v0.0.54
-[0.0.53]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.52...v0.0.53
-[0.0.52]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.51...v0.0.52
-[0.0.51]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.50...v0.0.51
-[0.0.50]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.49...v0.0.50
-[0.0.49]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.48...v0.0.49
-[0.0.48]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.47...v0.0.48
-[0.0.47]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.46...v0.0.47
-[0.0.46]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.45...v0.0.46
-[0.0.45]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.44...v0.0.45
-[0.0.44]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.43...v0.0.44
-[0.0.43]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.42...v0.0.43
-[0.0.42]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.41...v0.0.42
-[0.0.41]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.40...v0.0.41
-[0.0.40]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.39...v0.0.40
-[0.0.39]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.38...v0.0.39
-[0.0.38]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.37...v0.0.38
-[0.0.37]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.36...v0.0.37
-[0.0.36]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.35...v0.0.36
-[0.0.35]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.34...v0.0.35
-[0.0.34]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.33...v0.0.34
-[0.0.33]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.32...v0.0.33
-[0.0.32]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.31...v0.0.32
-[0.0.31]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.30...v0.0.31
-[0.0.30]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.29...v0.0.30
-[0.0.29]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.28...v0.0.29
-[0.0.28]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.27...v0.0.28
-[0.0.27]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.26...v0.0.27
-[0.0.26]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.25...v0.0.26
-[0.0.25]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.24...v0.0.25
-[0.0.24]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.23...v0.0.24
-[0.0.23]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.22...v0.0.23
-[0.0.22]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.21...v0.0.22
-[0.0.21]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.19...v0.0.21
-[0.0.19]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.18...v0.0.19
-[0.0.18]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.17...v0.0.18
-[0.0.17]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.16...v0.0.17
-[0.0.16]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.15...v0.0.16
-[0.0.15]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.14...v0.0.15
-[0.0.14]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.13...v0.0.14
-[0.0.13]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.12...v0.0.13
-[0.0.12]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.11...v0.0.12
-[0.0.11]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.10...v0.0.11
-[0.0.10]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.9...v0.0.10
-[0.0.9]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.8...v0.0.9
-[0.0.8]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.7...v0.0.8
-[0.0.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.6...v0.0.7
-[0.0.6]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.5...v0.0.6
-[0.0.5]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.4...v0.0.5
-[0.0.4]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.3...v0.0.4
-[0.0.3]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.2...v0.0.3
-[0.0.2]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.1...v0.0.2
-[0.0.1]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.0.0...v0.0.1
-[0.0.0]: https://github.com/jerus-org/gen-circleci-orb/releases/tag/v0.0.0
+[0.2.9]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.2.8...gen-circleci-orb-v0.2.9
+[0.2.8]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.2.7...gen-circleci-orb-v0.2.8
+[0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.2.6...gen-circleci-orb-v0.2.7
+[0.2.6]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.2.5...gen-circleci-orb-v0.2.6
+[0.2.5]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.2.4...gen-circleci-orb-v0.2.5
+[0.2.4]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.2.3...gen-circleci-orb-v0.2.4
+[0.2.3]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.2.2...gen-circleci-orb-v0.2.3
+[0.2.2]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.2.1...gen-circleci-orb-v0.2.2
+[0.2.1]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.2.0...gen-circleci-orb-v0.2.1
+[0.2.0]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.28...gen-circleci-orb-v0.2.0
+[0.1.28]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.27...gen-circleci-orb-v0.1.28
+[0.1.27]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.26...gen-circleci-orb-v0.1.27
+[0.1.26]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.25...gen-circleci-orb-v0.1.26
+[0.1.25]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.24...gen-circleci-orb-v0.1.25
+[0.1.24]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.23...gen-circleci-orb-v0.1.24
+[0.1.23]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.22...gen-circleci-orb-v0.1.23
+[0.1.22]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.21...gen-circleci-orb-v0.1.22
+[0.1.21]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.20...gen-circleci-orb-v0.1.21
+[0.1.20]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.19...gen-circleci-orb-v0.1.20
+[0.1.19]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.18...gen-circleci-orb-v0.1.19
+[0.1.18]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.17...gen-circleci-orb-v0.1.18
+[0.1.17]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.16...gen-circleci-orb-v0.1.17
+[0.1.16]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.15...gen-circleci-orb-v0.1.16
+[0.1.15]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.14...gen-circleci-orb-v0.1.15
+[0.1.14]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.13...gen-circleci-orb-v0.1.14
+[0.1.13]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.12...gen-circleci-orb-v0.1.13
+[0.1.12]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.11...gen-circleci-orb-v0.1.12
+[0.1.11]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.10...gen-circleci-orb-v0.1.11
+[0.1.10]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.9...gen-circleci-orb-v0.1.10
+[0.1.9]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.8...gen-circleci-orb-v0.1.9
+[0.1.8]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.7...gen-circleci-orb-v0.1.8
+[0.1.7]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.6...gen-circleci-orb-v0.1.7
+[0.1.6]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.5...gen-circleci-orb-v0.1.6
+[0.1.5]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.4...gen-circleci-orb-v0.1.5
+[0.1.4]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.3...gen-circleci-orb-v0.1.4
+[0.1.3]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.2...gen-circleci-orb-v0.1.3
+[0.1.2]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.1...gen-circleci-orb-v0.1.2
+[0.1.1]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.1.0...gen-circleci-orb-v0.1.1
+[0.1.0]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.62...gen-circleci-orb-v0.1.0
+[0.0.62]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.61...gen-circleci-orb-v0.0.62
+[0.0.61]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.60...gen-circleci-orb-v0.0.61
+[0.0.60]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.59...gen-circleci-orb-v0.0.60
+[0.0.59]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.58...gen-circleci-orb-v0.0.59
+[0.0.58]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.57...gen-circleci-orb-v0.0.58
+[0.0.57]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.56...gen-circleci-orb-v0.0.57
+[0.0.56]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.55...gen-circleci-orb-v0.0.56
+[0.0.55]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.54...gen-circleci-orb-v0.0.55
+[0.0.54]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.53...gen-circleci-orb-v0.0.54
+[0.0.53]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.52...gen-circleci-orb-v0.0.53
+[0.0.52]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.51...gen-circleci-orb-v0.0.52
+[0.0.51]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.50...gen-circleci-orb-v0.0.51
+[0.0.50]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.49...gen-circleci-orb-v0.0.50
+[0.0.49]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.48...gen-circleci-orb-v0.0.49
+[0.0.48]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.47...gen-circleci-orb-v0.0.48
+[0.0.47]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.46...gen-circleci-orb-v0.0.47
+[0.0.46]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.45...gen-circleci-orb-v0.0.46
+[0.0.45]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.44...gen-circleci-orb-v0.0.45
+[0.0.44]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.43...gen-circleci-orb-v0.0.44
+[0.0.43]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.42...gen-circleci-orb-v0.0.43
+[0.0.42]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.41...gen-circleci-orb-v0.0.42
+[0.0.41]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.40...gen-circleci-orb-v0.0.41
+[0.0.40]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.39...gen-circleci-orb-v0.0.40
+[0.0.39]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.38...gen-circleci-orb-v0.0.39
+[0.0.38]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.37...gen-circleci-orb-v0.0.38
+[0.0.37]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.36...gen-circleci-orb-v0.0.37
+[0.0.36]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.35...gen-circleci-orb-v0.0.36
+[0.0.35]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.34...gen-circleci-orb-v0.0.35
+[0.0.34]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.33...gen-circleci-orb-v0.0.34
+[0.0.33]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.32...gen-circleci-orb-v0.0.33
+[0.0.32]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.31...gen-circleci-orb-v0.0.32
+[0.0.31]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.30...gen-circleci-orb-v0.0.31
+[0.0.30]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.29...gen-circleci-orb-v0.0.30
+[0.0.29]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.28...gen-circleci-orb-v0.0.29
+[0.0.28]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.27...gen-circleci-orb-v0.0.28
+[0.0.27]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.26...gen-circleci-orb-v0.0.27
+[0.0.26]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.25...gen-circleci-orb-v0.0.26
+[0.0.25]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.24...gen-circleci-orb-v0.0.25
+[0.0.24]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.23...gen-circleci-orb-v0.0.24
+[0.0.23]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.22...gen-circleci-orb-v0.0.23
+[0.0.22]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.21...gen-circleci-orb-v0.0.22
+[0.0.21]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.19...gen-circleci-orb-v0.0.21
+[0.0.19]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.18...gen-circleci-orb-v0.0.19
+[0.0.18]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.17...gen-circleci-orb-v0.0.18
+[0.0.17]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.16...gen-circleci-orb-v0.0.17
+[0.0.16]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.15...gen-circleci-orb-v0.0.16
+[0.0.15]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.14...gen-circleci-orb-v0.0.15
+[0.0.14]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.13...gen-circleci-orb-v0.0.14
+[0.0.13]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.12...gen-circleci-orb-v0.0.13
+[0.0.12]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.11...gen-circleci-orb-v0.0.12
+[0.0.11]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.10...gen-circleci-orb-v0.0.11
+[0.0.10]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.9...gen-circleci-orb-v0.0.10
+[0.0.9]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.8...gen-circleci-orb-v0.0.9
+[0.0.8]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.7...gen-circleci-orb-v0.0.8
+[0.0.7]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.6...gen-circleci-orb-v0.0.7
+[0.0.6]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.5...gen-circleci-orb-v0.0.6
+[0.0.5]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.4...gen-circleci-orb-v0.0.5
+[0.0.4]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.3...gen-circleci-orb-v0.0.4
+[0.0.3]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.2...gen-circleci-orb-v0.0.3
+[0.0.2]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.1...gen-circleci-orb-v0.0.2
+[0.0.1]: https://github.com/jerus-org/gen-circleci-orb/compare/gen-circleci-orb-v0.0.0...gen-circleci-orb-v0.0.1
+[0.0.0]: https://github.com/jerus-org/gen-circleci-orb/releases/tag/gen-circleci-orb-v0.0.0
 
