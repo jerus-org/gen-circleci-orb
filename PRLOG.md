@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - skip excluded jobs in example.yml(pr [#584])
 - deps: update rust crate pcu to 0.7.1(pr [#600])
 - deps: update rust:1-slim-trixie docker digest to 80ef3a3(pr [#590])
+- deps: update dependency gen-circleci-orb to v0.2.8(pr [#591])
 
 ## [0.2.8] - 2026-12-17
 
@@ -1576,6 +1577,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#588]: https://github.com/jerus-org/gen-circleci-orb/pull/588
 [#600]: https://github.com/jerus-org/gen-circleci-orb/pull/600
 [#590]: https://github.com/jerus-org/gen-circleci-orb/pull/590
+[#591]: https://github.com/jerus-org/gen-circleci-orb/pull/591
 [Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.8...HEAD
 [0.2.8]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
