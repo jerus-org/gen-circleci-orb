@@ -1,0 +1,9 @@
+bin.name = "gen-circleci-orb"
+args = ["config", "validate"]
+status.code = 1
+env.remove = ["RUST_BACKTRACE", "RUST_LIB_BACKTRACE"]
+stdout = ""
+stderr = """
+Error: gen-circleci-orb.toml has 1 problem(s):
+  - invalid [orb] name "My Orb": [..]
+"""

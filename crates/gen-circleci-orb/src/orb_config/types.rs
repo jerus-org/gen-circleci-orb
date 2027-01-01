@@ -305,6 +305,13 @@ pub const DEFAULT_BUILDER_IMAGE: &str = "rust:1-slim-trixie";
 #[serde(default)]
 pub struct OrbSection {
     pub binary: Option<String>,
+    /// What the orb and its image are called when that is not the binary's
+    /// name: the `<namespace>/<name>` published, the
+    /// `<docker_namespace>/<name>` image the release pushes, the executor's
+    /// image name and the example's orb alias. The jobs
+    /// still run `binary`, and the Dockerfile still installs
+    /// `package`/`binary`. Unset means the orb is named `binary`.
+    pub name: Option<String>,
     pub namespaces: Option<Vec<String>>,
     /// Directory the orb source is generated into, relative to the repo root.
     /// Carries [`DEFAULT_ORB_DIR`] rather than "unset" — see the note on
@@ -417,6 +424,35 @@ pub struct OrbSection {
     pub crate_wait_max_seconds: u32,
 }
 
+impl OrbSection {
+    /// The configured `name` when it differs from `binary`; `None` when the
+    /// orb is named after the binary.
+    ///
+    /// The name lands in YAML, shell and image references, so it is held to
+    /// lowercase letters and digits, joined by single `-` or `_`.
+    pub fn distinct_name(&self, binary: &str) -> anyhow::Result<Option<String>> {
+        let Some(name) = super::non_empty(self.name.clone()) else {
+            return Ok(None);
+        };
+        if name == binary {
+            return Ok(None);
+        }
+        let valid = name.split(['-', '_']).all(|part| {
+            !part.is_empty()
+                && part
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        });
+        if !valid {
+            anyhow::bail!(
+                "invalid [orb] name {name:?}: an orb name uses lowercase letters and digits, \
+                 separated by single `-` or `_`"
+            );
+        }
+        Ok(Some(name))
+    }
+}
+
 /// Hand-written because `derive(Default)` would give the crate-wait settings
 /// `u32::default()` — zero — which as an attempt count means "never wait" and
 /// as an interval means "spin", and the image settings `String::default()` —
@@ -427,6 +463,7 @@ impl Default for OrbSection {
     fn default() -> Self {
         Self {
             binary: None,
+            name: None,
             namespaces: None,
             orb_dir: DEFAULT_ORB_DIR.to_string(),
             base_image: DEFAULT_BASE_IMAGE.to_string(),

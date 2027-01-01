@@ -367,6 +367,14 @@ fn validate_config_completeness(config: &orb_config::OrbConfig) -> Result<Vec<St
         );
     }
 
+    // Both land in the generated YAML, so hold them to what `generate` accepts.
+    let binary = orb_config::non_empty(orb.binary.clone()).unwrap_or_default();
+    orb.distinct_name(&binary)?;
+    // `generate` is the one to warn about an unrecognised method.
+    let method = crate::commands::generate::install_method_from_str(&orb.install_method)
+        .unwrap_or(crate::commands::generate::InstallMethod::Binstall);
+    crate::commands::generate::validate_package(config, &binary, &method)?;
+
     // [ci] — configures the orb-release / publish / MCP wiring.
     let Some(ci) = config.ci.as_ref() else {
         anyhow::bail!(
@@ -481,6 +489,17 @@ fn validate_config_completeness(config: &orb_config::OrbConfig) -> Result<Vec<St
     Ok(warnings)
 }
 
+/// An `[orb]` setting that names something other than the binary, or `None`
+/// when it is unset or just repeats `binary`.
+fn distinct_from_binary(
+    orb: Option<&orb_config::OrbSection>,
+    field: impl Fn(&orb_config::OrbSection) -> &Option<String>,
+) -> Option<String> {
+    let orb = orb?;
+    orb_config::non_empty(field(orb).clone())
+        .filter(|value| Some(value.as_str()) != orb.binary.as_deref().map(str::trim))
+}
+
 /// Build `ci_patcher::PatchOpts` from the committed gen-circleci-orb.toml. Fields
 /// not stored in the toml fall back to the same defaults `init` uses; the orb
 /// version pin is this binary's own version (orb + crate release together).
@@ -492,6 +511,8 @@ fn opts_from_config(config: &orb_config::OrbConfig) -> ci_patcher::PatchOpts {
     let post_merge = post_merge.as_ref();
     ci_patcher::PatchOpts {
         binary: orb.and_then(|o| o.binary.clone()).unwrap_or_default(),
+        name: distinct_from_binary(orb, |o| &o.name),
+        package: distinct_from_binary(orb, |o| &o.package),
         build_executor: ci
             .and_then(|c| c.build_executor.clone())
             .unwrap_or_default(),
@@ -1603,5 +1624,26 @@ workflows:
             "must show the removed line:\n{diff}"
         );
         assert!(diff.contains("0.1.20"), "must show the added line:\n{diff}");
+    }
+
+    #[test]
+    fn opts_from_config_maps_name_and_package() {
+        let toml = TOML.replace(
+            "orb_dir = \"orb\"\n",
+            "orb_dir = \"orb\"\nname = \"n\"\npackage = \"p\"\n",
+        );
+        let config: orb_config::OrbConfig = toml::from_str(&toml).unwrap();
+        let opts = opts_from_config(&config);
+        assert_eq!(opts.name.as_deref(), Some("n"));
+        assert_eq!(opts.package.as_deref(), Some("p"));
+    }
+
+    #[test]
+    fn validate_config_rejects_an_invalid_name() {
+        let toml = TOML.replace("orb_dir = \"orb\"\n", "name = \"a b\"\n");
+        let config: orb_config::OrbConfig = toml::from_str(&toml).unwrap();
+        let err =
+            validate_config_completeness(&config).expect_err("an invalid name must stop update");
+        assert!(err.to_string().contains("[orb] name"), "{err}");
     }
 }

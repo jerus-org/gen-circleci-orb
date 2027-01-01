@@ -23,6 +23,9 @@ pub struct GenerateOpts {
     pub source_url: Option<String>,
     /// Binary name included in generated run-step commands.
     pub binary_name: String,
+    /// What the orb and its image are called when not `binary_name`.
+    /// Pre-validated by `OrbSection::distinct_name`.
+    pub orb_name: Option<String>,
     /// Subcommand names whose generated jobs should include a `set_https_remote` step.
     /// Use for subcommands that push to git (e.g. "save").
     pub git_push_subcommands: Vec<String>,
@@ -131,7 +134,10 @@ pub fn generate(
     // executors/default.yml
     files.insert(
         PathBuf::from("src/executors/default.yml"),
-        render_executor(&cli.binary_name),
+        render_executor(
+            &cli.binary_name,
+            opts.orb_name.as_deref().unwrap_or(&cli.binary_name),
+        ),
     );
 
     // commands/<name>.yml and jobs/<name>.yml for each leaf subcommand
@@ -1176,7 +1182,7 @@ fn render_job(
     serde_yaml::to_string(&job).unwrap()
 }
 
-fn render_executor(binary_name: &str) -> String {
+fn render_executor(binary_name: &str, orb_name: &str) -> String {
     let mut params = IndexMap::new();
     params.insert(
         "tag".to_string(),
@@ -1190,7 +1196,7 @@ fn render_executor(binary_name: &str) -> String {
     let executor = OrbExecutor {
         description: format!("Execution environment with {binary_name} pre-installed."),
         docker: vec![DockerImage {
-            image: format!("jerusdp/{binary_name}:<< parameters.tag >>"),
+            image: format!("jerusdp/{orb_name}:<< parameters.tag >>"),
         }],
         parameters: params,
     };
@@ -1672,6 +1678,7 @@ fn render_example(cli: &CliDefinition, opts: &GenerateOpts, config: Option<&OrbC
         .map(String::as_str)
         .unwrap_or("my-org");
     let binary = &cli.binary_name;
+    let orb = opts.orb_name.as_deref().unwrap_or(binary);
     // Use the first leaf subcommand that actually gets a job.
     let effective_names = compute_effective_names(cli, config);
     let first = first_job_subcommand(&cli.subcommands, "", &effective_names, config);
@@ -1697,12 +1704,12 @@ fn render_example(cli: &CliDefinition, opts: &GenerateOpts, config: Option<&OrbC
     // `@volatile` when that's unknown, since it always resolves.
     let pin = opts.orb_version_pin.as_deref().unwrap_or("volatile");
     let mut out = format!(
-        "description: >\n  Example usage of the {binary} orb.\nusage:\n  version: 2.1\n  orbs:\n    {binary}: {namespace}/{binary}@{pin}\n  workflows:\n    use-my-orb:\n      jobs:\n"
+        "description: >\n  Example usage of the {orb} orb.\nusage:\n  version: 2.1\n  orbs:\n    {orb}: {namespace}/{orb}@{pin}\n  workflows:\n    use-my-orb:\n      jobs:\n"
     );
     if required_params.is_empty() {
-        out.push_str(&format!("        - {binary}/{job_name}\n"));
+        out.push_str(&format!("        - {orb}/{job_name}\n"));
     } else {
-        out.push_str(&format!("        - {binary}/{job_name}:\n"));
+        out.push_str(&format!("        - {orb}/{job_name}:\n"));
         for p in required_params {
             let placeholder = p.long_name.replace('_', "-");
             out.push_str(&format!(
@@ -3419,6 +3426,7 @@ mod tests {
             home_url: None,
             source_url: None,
             binary_name: "mytool".to_string(),
+            orb_name: None,
             git_push_subcommands: vec![],
             circleci_cli_version: None,
             apt_packages: vec![],
@@ -9831,6 +9839,43 @@ mod tests {
             "nested 'ci_release' is a DIFFERENT effective name, never \
              targeted by '[subcommand.release] hardcode_check', so its own \
              'check' param must stay a normal forwarded parameter:\n{nested_command}"
+        );
+    }
+
+    #[test]
+    fn orb_name_renames_the_executor_image_and_example_but_not_the_commands() {
+        let cli = make_cli("b", vec![make_leaf("generate", vec![])]);
+        let opts = GenerateOpts {
+            binary_name: "b".to_string(),
+            orb_name: Some("n".to_string()),
+            ..default_opts()
+        };
+        let files = generate(&cli, &opts, None);
+        let text = |p: &str| files[&PathBuf::from(p)].clone();
+
+        let executor = text("src/executors/default.yml");
+        assert!(executor.contains("image: jerusdp/n:<<"), "{executor}");
+        assert!(executor.contains("with b pre-installed"), "{executor}");
+
+        let example = text("src/examples/example.yml");
+        assert!(example.contains("n: my-org/n@volatile"), "{example}");
+        assert!(example.contains("- n/generate"), "{example}");
+        assert!(!example.contains("b/"), "{example}");
+
+        let script = text("src/scripts/generate.sh");
+        assert!(script.contains("set -- b generate"), "{script}");
+
+        let unnamed = generate(
+            &cli,
+            &GenerateOpts {
+                binary_name: "b".to_string(),
+                ..default_opts()
+            },
+            None,
+        );
+        assert_eq!(
+            files[&PathBuf::from("Dockerfile")],
+            unnamed[&PathBuf::from("Dockerfile")]
         );
     }
 }

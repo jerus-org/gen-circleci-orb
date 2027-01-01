@@ -124,7 +124,8 @@ impl Config {
     }
 }
 
-/// `config validate`: the file must parse and carry no retired or unknown keys.
+/// `config validate`: the file must parse, carry no retired or unknown keys and
+/// give a usable `[orb] name`.
 /// Every problem is collected first and listed in one error, so a file that
 /// fails to load still has its key problems reported with the load failure.
 fn validate_config_file(path: &std::path::Path) -> Result<()> {
@@ -132,7 +133,13 @@ fn validate_config_file(path: &std::path::Path) -> Result<()> {
         anyhow::bail!("no config file found at {}", path.display());
     }
     let report = orb_config::inspect_config(path)?;
-    if report.is_clean() {
+    // A file that does not load is already reported by `parse_error`.
+    let name_error = orb_config::load_config(path).ok().and_then(|config| {
+        let orb = config.orb?;
+        let binary = orb_config::non_empty(orb.binary.clone()).unwrap_or_default();
+        orb.distinct_name(&binary).err().map(|e| e.to_string())
+    });
+    if report.is_clean() && name_error.is_none() {
         println!("{} is valid.", path.display());
         return Ok(());
     }
@@ -142,6 +149,7 @@ fn validate_config_file(path: &std::path::Path) -> Result<()> {
         .chain(&report.retired)
         .chain(&report.unknown)
         .chain(&report.job_group_unknown)
+        .chain(&name_error)
         .collect();
     anyhow::bail!(
         "{} has {} problem(s):\n{}",

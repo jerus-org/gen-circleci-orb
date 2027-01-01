@@ -32,6 +32,32 @@ builder_image = "rust:1-slim-trixie"   # image for the Dockerfile's binstall bui
 consumers run. Do not confuse them with `[ci].build_executor`, which is the CircleCI executor
 the *CI build job* compiles in (below).
 
+### `name` — the orb and image name
+
+The orb and its executor image are named after `binary`. Set `name` to call them something else,
+for example when an already published orb is now generated from a different binary.
+
+```toml
+[orb]
+name = "jci-audit"         # the orb and image
+binary = "jci-audit-ci"    # the binary the orb wraps
+package = "jci-audit"      # the crate that provides it
+```
+
+With `name` set, it is used for:
+
+- the published orb, `<namespace>/<name>`, including its registration;
+- the image tag the release pushes, `<docker_namespace>/<name>`, and the executor's image;
+- the orb alias and job references in the generated example;
+- the MCP server name, when `[ci] mcp` is on.
+
+The jobs still run `binary`, and the Dockerfile still installs `package` / `binary`. Unset, or equal
+to `binary`, the output is unchanged. It uses lowercase letters and digits, separated by single `-`
+or `_`. After changing it, run `generate` and then `update` so the orb and the CI wiring agree.
+
+The executor image's namespace is currently always `jerusdp`
+([#598](https://github.com/jerus-org/gen-circleci-orb/issues/598)).
+
 ### `package` — the crate that provides the binary
 
 `binary` is what the orb runs; `package` is the crate that provides it. Set `package` only when
@@ -381,6 +407,8 @@ nothing:
 - **Unknown keys**, in any table, with the nearest known key when one is close (a typo).
 - **Unsupported `[[job_group]]` keys**, as described in the
   [Advanced Configuration Guide](advanced-configuration.md#composed-jobs-job_group).
+- **An unusable [`[orb] name`](#name--the-orb-and-image-name)**, which `generate` and `update`
+  also refuse.
 
 It exits non-zero when it finds any, so it can run in CI. `generate` and `update` print the
 retired and unknown keys as warnings and carry on (an older config keeps working); only

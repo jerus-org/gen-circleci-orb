@@ -646,6 +646,7 @@ pub(crate) fn build_bootstrap_config(
     OrbConfig {
         orb: Some(OrbSection {
             binary: Some(binary.to_string()),
+            name: existing.orb.as_ref().and_then(|o| o.name.clone()),
             namespaces: Some(namespaces.to_vec()),
             orb_dir: orb.orb_dir.clone(),
             install_method: orb.install_method.clone(),
@@ -1371,6 +1372,17 @@ impl Init {
         // Step 2: patch CI configs
         let opts = ci_patcher::PatchOpts {
             binary: core.binary.clone(),
+            name: existing_config
+                .orb
+                .as_ref()
+                .map(|o| o.distinct_name(&core.binary))
+                .transpose()?
+                .flatten(),
+            package: existing_config
+                .orb
+                .as_ref()
+                .and_then(|o| crate::orb_config::non_empty(o.package.clone()))
+                .filter(|package| *package != core.binary),
             // Advanced knob — not gathered at init; set `[ci] build_executor` in
             // the toml when the workspace needs an executor other than the
             // job's own bundled default (e.g. one with libclang).
@@ -3317,5 +3329,25 @@ mod tests {
             )
             .unwrap();
         assert_eq!(extras.home_url, None);
+    }
+
+    #[test]
+    fn bootstrap_config_keeps_an_existing_orb_name() {
+        let existing = OrbConfig {
+            orb: Some(OrbSection {
+                name: Some("n".to_string()),
+                ..OrbSection::default()
+            }),
+            ..OrbConfig::default()
+        };
+        let config = build_bootstrap_config(
+            "mytool",
+            &["my-org".to_string()],
+            &gathered_orb(),
+            &gathered_extras(),
+            &existing,
+            &[],
+        );
+        assert_eq!(config.orb.unwrap().name.as_deref(), Some("n"));
     }
 }

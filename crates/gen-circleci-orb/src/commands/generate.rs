@@ -528,7 +528,6 @@ pub(crate) fn validate_package(
             "[orb] package is only supported with the `binstall` install method (got {method:?})"
         );
     }
-    tracing::info!("Installing binary `{binary}` from package `{package}`");
     Ok(Some(package))
 }
 
@@ -1588,6 +1587,16 @@ impl Generate {
         ensure_cargo_tools_supported(&install_method, &cargo_tools)?;
         let cargo_tools = validate_cargo_tool_entries(&cargo_tools, &cli_def.binary_name)?;
         let package = validate_package(&orb_config, &cli_def.binary_name, &install_method)?;
+        if let Some(package) = &package {
+            let binary = &cli_def.binary_name;
+            tracing::info!("Installing binary `{binary}` from package `{package}`");
+        }
+        let orb_name = orb_config
+            .orb
+            .as_ref()
+            .map(|o| o.distinct_name(&cli_def.binary_name))
+            .transpose()?
+            .flatten();
         let rustup_components = resolve_rustup_components(&orb_config);
         ensure_rustup_components_supported(&install_method, &rustup_components)?;
         ensure_rustup_base_image(
@@ -1652,6 +1661,7 @@ impl Generate {
             home_url,
             source_url,
             binary_name: cli_def.binary_name.clone(),
+            orb_name,
             git_push_subcommands,
             circleci_cli_version: resolve_circleci_cli_version(
                 self.circleci_cli_version.as_deref(),
