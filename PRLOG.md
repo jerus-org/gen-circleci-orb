@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- name the orb apart from the binary(pr [#602])
+
 ## [0.2.9] - 2026-12-31
 
 ### Changed
@@ -1588,6 +1594,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#594]: https://github.com/jerus-org/gen-circleci-orb/pull/594
 [#595]: https://github.com/jerus-org/gen-circleci-orb/pull/595
 [#596]: https://github.com/jerus-org/gen-circleci-orb/pull/596
+[#602]: https://github.com/jerus-org/gen-circleci-orb/pull/602
+[Unreleased]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.9...HEAD
 [0.2.9]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.8...v0.2.9
 [0.2.8]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/jerus-org/gen-circleci-orb/compare/v0.2.6...v0.2.7
