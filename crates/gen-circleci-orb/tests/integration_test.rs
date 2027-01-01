@@ -794,3 +794,93 @@ fn a_fork_build_without_record_configured_still_regenerates() {
     );
     assert_eq!(std::fs::read_to_string(&job).unwrap(), original);
 }
+
+/// Run the built `gen-circleci-orb` in `dir` with `fixture-cli` on `PATH`.
+#[cfg(feature = "test-fixtures")]
+fn run_with_fixture(dir: &std::path::Path, args: &[&str]) -> std::process::Output {
+    let fixture_dir = std::path::Path::new(env!("CARGO_BIN_EXE_fixture-cli"))
+        .parent()
+        .unwrap();
+    let mut paths = vec![fixture_dir.to_path_buf()];
+    paths.extend(std::env::split_paths(
+        &std::env::var_os("PATH").unwrap_or_default(),
+    ));
+    Command::new(env!("CARGO_BIN_EXE_gen-circleci-orb"))
+        .args(args)
+        .current_dir(dir)
+        .env("PATH", std::env::join_paths(paths).unwrap())
+        .output()
+        .unwrap()
+}
+
+#[cfg(feature = "test-fixtures")]
+fn assert_success(output: &std::process::Output) {
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[cfg(feature = "test-fixtures")]
+const NAMED_ORB: &str = "[orb]\nbinary = \"fixture-cli\"\nname = \"renamed\"\n\
+                         package = \"fixture-package\"\nnamespaces = [\"my-org\"]\n";
+
+#[cfg(feature = "test-fixtures")]
+#[test]
+fn generate_takes_the_orb_name_from_the_config() {
+    let dir = TempDir::new().unwrap();
+    std::fs::write(dir.path().join("gen-circleci-orb.toml"), NAMED_ORB).unwrap();
+
+    assert_success(&run_with_fixture(dir.path(), &["generate", "--no-record"]));
+
+    let read = |p: &str| std::fs::read_to_string(dir.path().join("orb").join(p)).unwrap();
+    assert!(read("src/executors/default.yml").contains("jerusdp/renamed:"));
+    assert!(read("src/examples/example.yml").contains("my-org/renamed@"));
+    assert!(read("Dockerfile").contains("cargo install fixture-package --bin fixture-cli"));
+}
+
+#[cfg(feature = "test-fixtures")]
+#[test]
+fn init_wires_the_configured_name_and_package() {
+    let dir = TempDir::new().unwrap();
+    std::fs::write(dir.path().join("gen-circleci-orb.toml"), NAMED_ORB).unwrap();
+    let ci = dir.path().join(".circleci");
+    std::fs::create_dir_all(&ci).unwrap();
+    for (file, workflow) in [("config.yml", "validation"), ("release.yml", "release")] {
+        std::fs::write(
+            ci.join(file),
+            format!("version: 2.1\nworkflows:\n  {workflow}:\n    jobs:\n      - build\n"),
+        )
+        .unwrap();
+    }
+
+    assert_success(&run_with_fixture(
+        dir.path(),
+        &[
+            "init",
+            "--public-orb-namespace",
+            "my-org",
+            "--build-workflow",
+            "validation",
+            "--release-workflow",
+            "release",
+            "--crate-tag-prefix",
+            "fixture-package-v",
+            "--docker-namespace",
+            "my-docker-org",
+        ],
+    ));
+
+    let wiring: String = std::fs::read_dir(&ci)
+        .unwrap()
+        .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
+        .collect();
+    assert!(wiring.contains("orb_name: my-org/renamed"), "{wiring}");
+    assert!(
+        wiring.contains("package: fixture-package\n          binary: fixture-cli"),
+        "{wiring}"
+    );
+    let config = std::fs::read_to_string(dir.path().join("gen-circleci-orb.toml")).unwrap();
+    assert!(config.contains("name = \"renamed\""), "{config}");
+}

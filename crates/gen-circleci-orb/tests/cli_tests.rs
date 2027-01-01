@@ -21,7 +21,11 @@ fn cli_tests() {
         );
 
     // `config validate` reads only the config file, so it needs no fixture (#449).
-    for case in ["config_validate_stale", "config_validate_clean"] {
+    for case in [
+        "config_validate_stale",
+        "config_validate_clean",
+        "config_validate_bad_name",
+    ] {
         cases.case(format!("tests/cmd/{case}.toml")).register_bin(
             "gen-circleci-orb",
             std::path::Path::new(env!("CARGO_BIN_EXE_gen-circleci-orb")),

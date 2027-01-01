@@ -4,6 +4,10 @@ use crate::output_writer;
 
 pub struct PatchOpts {
     pub binary: String,
+    /// What the orb and its image are called when not `binary`.
+    pub name: Option<String>,
+    /// The crate providing `binary` when it is named differently.
+    pub package: Option<String>,
     /// One or more CircleCI namespaces to publish the orb under.
     /// Each namespace gets its own `gen-circleci-orb/ensure_orb_registered` workflow step and
     /// `orb-tools/publish: name: publish-orb-<ns>` workflow step.
@@ -988,6 +992,25 @@ fn push_validation_branch_ignore(steps: &mut Vec<String>, opts: &PatchOpts, extr
     }
 }
 
+impl PatchOpts {
+    /// What the orb and its image are called.
+    fn orb_name(&self) -> &str {
+        self.name.as_deref().unwrap_or(&self.binary)
+    }
+
+    /// The `build_rust_binary` parameters selecting what to build: the crate,
+    /// plus the binary when the crate is not named after it.
+    fn build_target_lines(&self) -> Vec<String> {
+        match &self.package {
+            Some(package) => vec![
+                format!("          package: {package}"),
+                format!("          binary: {}", self.binary),
+            ],
+            None => vec![format!("          package: {}", self.binary)],
+        }
+    }
+}
+
 /// The check-only post-merge chain: `post-merge-build-binary` ->
 /// `post-merge-check-orb` (`generate --check` on `main`, persisting the
 /// committed orb) -> `post-merge-pack-orb` -> `post-merge-review-orb`. Every
@@ -1005,7 +1028,7 @@ fn post_merge_regen_steps(opts: &PatchOpts, pre_existing: &[String]) -> Vec<Stri
 
     steps.push("      - gen-circleci-orb/build_rust_binary:".to_string());
     steps.push("          name: post-merge-build-binary".to_string());
-    steps.push(format!("          package: {binary}"));
+    steps.extend(opts.build_target_lines());
     if !opts.build_executor.is_empty() {
         steps.push(format!("          executor: {}", opts.build_executor));
     }
@@ -1071,7 +1094,7 @@ fn release_gate_steps(opts: &PatchOpts) -> Vec<String> {
 
     steps.push("      - gen-circleci-orb/build_rust_binary:".to_string());
     steps.push("          name: release-gate-build-binary".to_string());
-    steps.push(format!("          package: {binary}"));
+    steps.extend(opts.build_target_lines());
     if !opts.build_executor.is_empty() {
         steps.push(format!("          executor: {}", opts.build_executor));
     }
@@ -1405,7 +1428,7 @@ fn push_build_and_regenerate_steps(steps: &mut Vec<String>, opts: &PatchOpts) {
     // gate moves to regenerate-orb, so a regen is only pushed once tests pass.
     steps.push("      - gen-circleci-orb/build_rust_binary:".to_string());
     steps.push("          name: build-binary".to_string());
-    steps.push(format!("          package: {binary}"));
+    steps.extend(opts.build_target_lines());
     if !opts.build_executor.is_empty() {
         steps.push(format!("          executor: {}", opts.build_executor));
     }
@@ -1545,7 +1568,7 @@ fn orb_release_workflow_section(opts: &PatchOpts) -> Vec<String> {
     let docker_ns = &opts.docker_namespace;
     let docker_ctx = &opts.docker_context;
     let orb_ctx = &opts.orb_context;
-    let binary = &opts.binary;
+    let orb_name = opts.orb_name();
 
     let only_tag = format!("              only: /^{prefix}.*/");
     let ignore_branches = "              ignore: /.*/".to_string();
@@ -1591,7 +1614,7 @@ fn orb_release_workflow_section(opts: &PatchOpts) -> Vec<String> {
     // gen-circleci-orb/build_container — Docker build + push via orb job
     lines.push("      - gen-circleci-orb/build_container:".to_string());
     lines.push("          name: orb-release-container".to_string());
-    lines.push(format!("          binary: {binary}"));
+    lines.push(format!("          binary: {orb_name}"));
     lines.push(format!("          docker_namespace: {docker_ns}"));
     lines.push(format!("          orb_dir: {orb_dir}"));
     lines.push(format!("          crate_tag_prefix: {prefix}"));
@@ -1606,7 +1629,7 @@ fn orb_release_workflow_section(opts: &PatchOpts) -> Vec<String> {
         lines.push(format!(
             "          name: orb-release-ensure-registered-{ns}"
         ));
-        lines.push(format!("          orb_name: {ns}/{binary}"));
+        lines.push(format!("          orb_name: {ns}/{orb_name}"));
         if is_private {
             lines.push("          private: true".to_string());
         }
@@ -1626,7 +1649,7 @@ fn orb_release_workflow_section(opts: &PatchOpts) -> Vec<String> {
         lines.push(
             "                  echo \"export CIRCLE_TAG=v${VERSION}\" >> \"$BASH_ENV\"".to_string(),
         );
-        lines.push(format!("          orb_name: {ns}/{binary}"));
+        lines.push(format!("          orb_name: {ns}/{orb_name}"));
         lines.push("          pub_type: production".to_string());
         lines.push("          vcs_type: github".to_string());
         lines.push("          enable_pr_comment: false".to_string());
@@ -1653,7 +1676,7 @@ fn push_mcp_workflow_steps(
     only_tag: &str,
     ignore_branches: &str,
 ) {
-    let binary = &opts.binary;
+    let orb_name = opts.orb_name();
     let orb_dir = &opts.orb_dir;
     let prefix = &opts.crate_tag_prefix;
     let mcp_ctx_str = opts.mcp_context.join(", ");
@@ -1671,7 +1694,7 @@ fn push_mcp_workflow_steps(
     // (Mechanism A: gen-orb-mcp owns the MCP build; gen-circleci-orb ceded it).
     lines.push("      - gen-orb-mcp/build_mcp_server:".to_string());
     lines.push("          name: build-mcp-server".to_string());
-    lines.push(format!("          binary_name: {binary}"));
+    lines.push(format!("          binary_name: {orb_name}"));
     lines.push(format!("          tag_prefix: {prefix}"));
     lines.push(format!("          orb_path: {orb_dir}/src/@orb.yml"));
     lines.push(format!("          earliest_version: \"{earliest}\""));
@@ -1691,6 +1714,8 @@ mod tests {
     fn make_opts() -> PatchOpts {
         PatchOpts {
             binary: "mytool".to_string(),
+            name: None,
+            package: None,
             namespaces: vec!["my-org".to_string()],
             docker_namespace: "my-docker-org".to_string(),
             orb_dir: "orb".to_string(),
@@ -1719,6 +1744,57 @@ mod tests {
             validation_skip_patterns: vec![],
             release_gate_before: String::new(),
         }
+    }
+
+    fn all_wiring(opts: &PatchOpts) -> String {
+        let mut regenerate = Vec::new();
+        push_build_and_regenerate_steps(&mut regenerate, opts);
+        [
+            orb_release_workflow_section(opts),
+            post_merge_regen_steps(opts, &[]),
+            release_gate_steps(opts),
+            regenerate,
+        ]
+        .concat()
+        .join("\n")
+    }
+
+    #[test]
+    fn name_renames_the_orb_and_image_but_not_the_binary() {
+        let opts = PatchOpts {
+            name: Some("n".to_string()),
+            mcp: true,
+            ..make_opts()
+        };
+        let out = all_wiring(&opts);
+        assert!(out.contains("orb_name: my-org/n"), "{out}");
+        assert!(!out.contains("orb_name: my-org/mytool"), "{out}");
+        assert!(
+            out.contains("binary: n\n          docker_namespace:"),
+            "{out}"
+        );
+        assert!(out.contains("binary_name: n\n"), "{out}");
+        assert!(
+            out.contains("binary: mytool\n          orb_namespace:"),
+            "{out}"
+        );
+        assert!(out.contains("package: mytool"), "{out}");
+    }
+
+    #[test]
+    fn distinct_package_is_built_and_the_binary_selected() {
+        let opts = PatchOpts {
+            package: Some("mypkg".to_string()),
+            ..make_opts()
+        };
+        let out = all_wiring(&opts);
+        assert_eq!(
+            out.matches("package: mypkg\n          binary: mytool")
+                .count(),
+            3,
+            "{out}"
+        );
+        assert!(!out.contains("package: mytool"), "{out}");
     }
 
     fn make_opts_mcp() -> PatchOpts {

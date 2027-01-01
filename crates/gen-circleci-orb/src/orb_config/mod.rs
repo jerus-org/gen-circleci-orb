@@ -1585,4 +1585,45 @@ steps:
             "the pin and its comment must survive:\n{written}"
         );
     }
+
+    fn section_named(name: Option<&str>) -> OrbSection {
+        OrbSection {
+            binary: Some("b".to_string()),
+            name: name.map(str::to_string),
+            ..OrbSection::default()
+        }
+    }
+
+    #[test]
+    fn distinct_name_is_none_when_unset_blank_or_equal_to_binary() {
+        for name in [None, Some(""), Some("  "), Some("b")] {
+            assert_eq!(section_named(name).distinct_name("b").unwrap(), None);
+        }
+    }
+
+    #[test]
+    fn distinct_name_returns_a_valid_name() {
+        for name in ["n", "jci-audit", "my_orb2"] {
+            assert_eq!(
+                section_named(Some(name)).distinct_name("b").unwrap(),
+                Some(name.to_string())
+            );
+        }
+    }
+
+    #[test]
+    fn distinct_name_rejects_an_invalid_name() {
+        for name in ["-n", "n-", "a b", "a/b", "A", "a:b", "a--b", "a$(x)"] {
+            let err = section_named(Some(name))
+                .distinct_name("b")
+                .expect_err(name);
+            assert!(err.to_string().contains("[orb] name"), "{err}");
+        }
+    }
+
+    #[test]
+    fn distinct_name_accepts_any_name_equal_to_the_binary() {
+        let section = section_named(Some("MyTool"));
+        assert_eq!(section.distinct_name("MyTool").unwrap(), None);
+    }
 }
